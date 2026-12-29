@@ -5,7 +5,7 @@
 [![Official rows](https://img.shields.io/badge/official%20rows-5%2C377-orange.svg)](#数据概览)
 [![Validate](https://github.com/zkg2026/cet4-vocabulary/actions/workflows/validate.yml/badge.svg)](https://github.com/zkg2026/cet4-vocabulary/actions/workflows/validate.yml)
 
-一套**完整、可复现、开箱即用**的大学英语四级（CET-4）词汇数据：词形取自全国大学英语四、六级考试大纲（2016 年修订版）词表，音标、中英文释义、词形变化与词频取自 MIT 许可的开源词典 [ECDICT](https://github.com/skywind3000/ECDICT)。仓库同时提供 JSON / JSONL / CSV / TSV / TXT / Anki 卡组 / Markdown 分字母词表 / 离线网页检索 八种形态，以及从原始 PDF 一键重建全部数据的脚本。
+一套**完整、可复现、开箱即用**的大学英语四级（CET-4）词汇数据：词形取自全国大学英语四、六级考试大纲（2016 年修订版）词表，音标、中英文释义、词形变化与词频取自 MIT 许可的开源词典 [ECDICT](https://github.com/skywind3000/ECDICT)。仓库同时提供 JSON / JSONL / CSV / TSV / TXT / Anki 卡组 / Markdown 分字母词表 / 单文件离线检索页 八种形态，以及从原始 PDF 一键重建全部数据的脚本。
 
 > 独立开源项目，与全国大学英语四、六级考试委员会、教育部教育考试院无任何隶属或合作关系。
 
@@ -38,24 +38,26 @@
 
 ### 1. 离线网页检索（零依赖）
 
-下载仓库后直接双击打开 [`web/index.html`](web/index.html) 即可，无需联网、无需安装：
+**推荐：只下载 [`web/standalone.html`](web/standalone.html) 这一个文件**（约 5.6 MB），双击即可在任何浏览器里离线使用，无需联网、无需安装、无需其他文件。词库数据已完整内嵌在文件里，所以无论放在桌面、U 盘、聊天附件还是压缩包内都不会再出现“无法加载 data.js”。
 
 - 按单词、音标、中文、英文释义、同族词全文检索，空格分隔多个关键词为「且」关系
 - 按 全部 / 核心词 / 大纲派生词 与首字母筛选，点击卡片展开完整释义与词形变化
 - 点击同族词标签跳转检索，`/` 聚焦搜索框，`Esc` 清空，🎲 随机抽词
+- 右上角「JSON 数据」按钮可直接把完整词库另存为 `cet4_words.json`
 - 支持深色模式（自动跟随系统，可手动切换并记忆）
 
-若浏览器限制 `file://` 读取脚本，可在仓库根目录运行：
-
-```bash
-python -m http.server 8000 --directory web
-# 浏览器打开 http://localhost:8000/
-```
+> 仓库里的 [`web/index.html`](web/index.html) + [`web/data.js`](web/data.js) 是分离式版本，便于二次开发：**两者必须放在同一目录**（不要把 `index.html` 单独拷走，也不要在压缩包里直接打开 `index.html`，浏览器不会加载压缩包里的 `data.js`）。若浏览器限制 `file://`，可在仓库根目录运行：
+>
+> ```bash
+> python -m http.server 8000 --directory web
+> # 浏览器打开 http://localhost:8000/
+> ```
 
 ### 2. 直接下载数据文件
 
 | 文件 | 体积 | 用途 |
 | --- | ---: | --- |
+| [`web/standalone.html`](web/standalone.html) | 5.6 MB | **单文件离线检索页**，词库已内嵌，下载这一个文件即可本地使用 |
 | [`data/cet4_words.json`](data/cet4_words.json) | 8.1 MB | 主数据，6,292 个词条对象的 JSON 数组 |
 | [`data/cet4_words.jsonl`](data/cet4_words.jsonl) | 5.3 MB | 每行一个词条，流式处理 / 导入数据库 |
 | [`data/cet4_words.csv`](data/cet4_words.csv) | 2.1 MB | UTF-8 带 BOM，Excel / WPS 双击可开，20 列 |
@@ -161,7 +163,8 @@ print(w["phonetic"], w["translations"], w["forms"], w["syllabus"]["pages"])
 │   └── by_letter/{a..z}.json + manifest.json
 ├── wordlists/                # 按字母分页的 Markdown 词表
 ├── web/
-│   ├── index.html            # 离线检索界面（无外部依赖）
+│   ├── standalone.html       # 单文件离线版：内嵌全部数据，下载即用
+│   ├── index.html            # 离线检索界面（分离式，需与 data.js 同目录）
 │   └── data.js               # window.CET4_WORDS / window.CET4_META
 ├── scripts/
 │   ├── build_dataset.py      # 从官方 PDF + ECDICT 重建全部数据
@@ -200,7 +203,7 @@ python -m pip install -r requirements-build.txt
 # 1) 从官方地址下载大纲 PDF 与 ECDICT stardict.7z，解压出 stardict.csv
 #    （地址与 SHA-256 见 docs/DATA_SOURCES.md）
 
-# 2) 重建 data/、wordlists/、web/data.js
+# 2) 重建 data/、wordlists/、web/data.js 与 web/standalone.html
 python scripts/build_dataset.py \
   --pdf ../sources/cet-syllabus-2016.pdf \
   --ecdict ../sources/ecdict/stardict.csv \

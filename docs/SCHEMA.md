@@ -161,7 +161,7 @@ Anki 可直接导入的 3 列制表符文件（Front / Back / Tags），无表�
 ### `wordlists/A.md` … `Z.md` + `README.md`
 按字母分页的 Markdown 词表，每行 `单词 | 音标 | 词性与中文释义 | 类型`，可直接在 GitHub 或任意 Markdown 阅读器中浏览。
 
-### `web/data.js` 与 `web/index.html`
+### `web/data.js`、`web/index.html` 与 `web/standalone.html`
 `data.js` 只定义两个全局变量：
 
 ```js
@@ -169,9 +169,10 @@ window.CET4_META = { name, version, total, core, derivative_only };
 window.CET4_WORDS = [ /* 与 data/cet4_words.json 相同的词条对象 */ ];
 ```
 
-`index.html` 不依赖任何外部资源（无 CDN、无字体、无网络请求），双击即可离线检索。若要通过本地服务器访问（例如被浏览器限制 `file://` 时）：
+- `index.html` 是分离式页面：通过 `<script src="./data.js">` 读取词库，**必须与 `data.js` 位于同一目录**；若被浏览器限制 `file://` 或要共享给他人，推荐用下面的本地服务器或直接分发单文件版。
+- `standalone.html` 是**单文件离线版**，由 `build_dataset.py` 在构建时把 `data.js` 完整内联进 `index.html` 生成：没有任何外部脚本、样式、字体或网络请求，单独拷贝/发送这一个文件即可双击离线检索；右上角「JSON 数据」按钮会把内嵌词库导出为 `cet4_words.json` 下载。
 
 ```bash
 python -m http.server 8000 --directory web
-# 打开 http://localhost:8000/
+# 打开 http://localhost:8000/ （或 /standalone.html）
 ```

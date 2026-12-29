@@ -1137,6 +1137,24 @@ def build(args):
         f.write("window.CET4_META = " + json.dumps(meta_summary, ensure_ascii=False) + ";\n")
         f.write("window.CET4_WORDS = " + json.dumps(entries, ensure_ascii=False, separators=(",", ":")) + ";\n")
 
+    # Single-file portable build: inline data.js into index.html so the page works when
+    # opened straight from disk, a zip archive, a chat attachment or a USB stick
+    # (browsers cannot resolve <script src> inside a zip, which breaks the multi-file page).
+    index_path = web_dir / "index.html"
+    if index_path.exists():
+        index_html = index_path.read_text(encoding="utf-8")
+        marker = '<script src="./data.js"></script>'
+        if marker in index_html:
+            inline_js = (web_dir / "data.js").read_text(encoding="utf-8").replace("</script", "<\\/script")
+            standalone_html = index_html.replace(
+                marker,
+                "<!-- Single-file build: the full dataset is embedded below; no external files are needed. -->\n"
+                "  <script>\n" + inline_js + "  </script>",
+            )
+            with (web_dir / "standalone.html").open("w", encoding="utf-8", newline="\n") as f:
+                f.write(standalone_html)
+            print("      web/standalone.html written (single-file offline page)")
+
     # Metadata / manifest
     with_phonetic = sum(1 for e in entries if e["phonetic"])
     with_trans = sum(1 for e in entries if e["translations"])
@@ -1204,6 +1222,7 @@ def build(args):
             "by_letter": "data/by_letter/",
             "markdown_wordlists": "wordlists/",
             "offline_search": "web/index.html",
+            "offline_search_standalone": "web/standalone.html",
         },
         "build_notes": anomaly_notes,
     }

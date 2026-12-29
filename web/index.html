@@ -171,7 +171,7 @@
       </div>
       <div class="hero-actions">
         <button class="icon-btn" id="themeBtn" type="button" title="切换深浅色">🌓 主题</button>
-        <a class="icon-btn" href="../data/cet4_words.json" target="_blank" rel="noopener">JSON 数据</a>
+        <a class="icon-btn" id="jsonBtn" href="../data/cet4_words.json" download="cet4_words.json" title="下载完整词库 JSON">JSON 数据</a>
       </div>
     </header>
 
@@ -447,10 +447,34 @@
       if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
     } catch (err) {}
 
+    // "JSON 数据" button: build the file from the already-loaded data so it also works
+    // in the single-file build (standalone.html), where ../data/ does not exist.
+    var jsonBtn = $("jsonBtn");
+    if (jsonBtn) {
+      jsonBtn.addEventListener("click", function (ev) {
+        if (!WORDS.length) return; // fall back to the static href
+        ev.preventDefault();
+        try {
+          var blob = new Blob([JSON.stringify(WORDS, null, 1)], { type: "application/json;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "cet4_words.json";
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+        } catch (err) {
+          window.open(jsonBtn.getAttribute("href"), "_blank");
+        }
+      });
+    }
+
     if (!WORDS.length) {
       countEl.textContent = "词库数据加载失败";
       emptyEl.style.display = "block";
-      emptyEl.innerHTML = "<p><b>无法加载 data.js</b></p><p>请确认 web/data.js 与 index.html 位于同一目录，或通过仓库根目录运行本地服务器。</p>";
+      emptyEl.innerHTML = "<p><b>无法加载 data.js</b></p>" +
+        "<p>请确认 data.js 与 index.html 位于同一目录（不要把 index.html 单独拷出或直接在压缩包里打开）。</p>" +
+        "<p>最省事的办法：使用单文件版 <b>standalone.html</b>，所有数据都内嵌在这一个文件里，双击即可离线使用。</p>";
       return;
     }
     applyFilters(true);

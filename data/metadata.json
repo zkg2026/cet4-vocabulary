@@ -56,7 +56,8 @@
     "official_syllabus": "data/official_syllabus.json",
     "by_letter": "data/by_letter/",
     "markdown_wordlists": "wordlists/",
-    "offline_search": "web/index.html"
+    "offline_search": "web/index.html",
+    "offline_search_standalone": "web/standalone.html"
   },
   "build_notes": [
     {

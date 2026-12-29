@@ -146,6 +146,19 @@ def main() -> int:
     check(f'"total": {len(entries)}' in data_js or f'"total":{len(entries)}' in data_js,
           "web/data.js total mismatch")
 
+    # Single-file portable page: must be fully self-contained (no external script/stylesheet),
+    # otherwise opening it from a zip archive or after copying only the .html breaks.
+    standalone_path = ROOT / "web" / "standalone.html"
+    check(standalone_path.exists(), "web/standalone.html missing (run build_dataset.py)")
+    if standalone_path.exists():
+        standalone = standalone_path.read_text(encoding="utf-8")
+        check('window.CET4_WORDS = [' in standalone, "web/standalone.html missing embedded CET4_WORDS")
+        check('src="./data.js"' not in standalone, "web/standalone.html must not reference external data.js")
+        check(f'"total": {len(entries)}' in standalone or f'"total":{len(entries)}' in standalone,
+              "web/standalone.html total mismatch")
+        check(standalone.count("<script") == 2, "web/standalone.html should contain exactly two inline scripts")
+        check(standalone.rstrip().endswith("</html>"), "web/standalone.html looks truncated")
+
     # Metadata consistency
     check(metadata["official_table"]["cet4_primary_rows"] == 4114, "official CET-4 row count metadata")
     check(metadata["official_table"]["cet6_starred_rows"] == 1263, "official CET-6 row count metadata")

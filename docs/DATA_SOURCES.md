@@ -102,7 +102,7 @@
 # 2) 安装构建依赖
 python -m pip install -r requirements-build.txt
 
-# 3) 重新生成 data/、wordlists/、web/data.js
+# 3) 重新生成 data/、wordlists/、web/data.js 与 web/standalone.html（单文件离线版）
 python scripts/build_dataset.py \
   --pdf ../sources/cet-syllabus-2016.pdf \
   --ecdict ../sources/ecdict/stardict.csv \
