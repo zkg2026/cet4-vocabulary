@@ -1,0 +1,134 @@
+{
+  "letters": [
+    {
+      "letter": "A",
+      "file": "by_letter/a.json",
+      "count": 444
+    },
+    {
+      "letter": "B",
+      "file": "by_letter/b.json",
+      "count": 324
+    },
+    {
+      "letter": "C",
+      "file": "by_letter/c.json",
+      "count": 661
+    },
+    {
+      "letter": "D",
+      "file": "by_letter/d.json",
+      "count": 400
+    },
+    {
+      "letter": "E",
+      "file": "by_letter/e.json",
+      "count": 319
+    },
+    {
+      "letter": "F",
+      "file": "by_letter/f.json",
+      "count": 290
+    },
+    {
+      "letter": "G",
+      "file": "by_letter/g.json",
+      "count": 170
+    },
+    {
+      "letter": "H",
+      "file": "by_letter/h.json",
+      "count": 217
+    },
+    {
+      "letter": "I",
+      "file": "by_letter/i.json",
+      "count": 296
+    },
+    {
+      "letter": "J",
+      "file": "by_letter/j.json",
+      "count": 45
+    },
+    {
+      "letter": "K",
+      "file": "by_letter/k.json",
+      "count": 34
+    },
+    {
+      "letter": "L",
+      "file": "by_letter/l.json",
+      "count": 198
+    },
+    {
+      "letter": "M",
+      "file": "by_letter/m.json",
+      "count": 318
+    },
+    {
+      "letter": "N",
+      "file": "by_letter/n.json",
+      "count": 141
+    },
+    {
+      "letter": "O",
+      "file": "by_letter/o.json",
+      "count": 181
+    },
+    {
+      "letter": "P",
+      "file": "by_letter/p.json",
+      "count": 489
+    },
+    {
+      "letter": "Q",
+      "file": "by_letter/q.json",
+      "count": 25
+    },
+    {
+      "letter": "R",
+      "file": "by_letter/r.json",
+      "count": 358
+    },
+    {
+      "letter": "S",
+      "file": "by_letter/s.json",
+      "count": 694
+    },
+    {
+      "letter": "T",
+      "file": "by_letter/t.json",
+      "count": 307
+    },
+    {
+      "letter": "U",
+      "file": "by_letter/u.json",
+      "count": 77
+    },
+    {
+      "letter": "V",
+      "file": "by_letter/v.json",
+      "count": 97
+    },
+    {
+      "letter": "W",
+      "file": "by_letter/w.json",
+      "count": 180
+    },
+    {
+      "letter": "X",
+      "file": "by_letter/x.json",
+      "count": 1
+    },
+    {
+      "letter": "Y",
+      "file": "by_letter/y.json",
+      "count": 21
+    },
+    {
+      "letter": "Z",
+      "file": "by_letter/z.json",
+      "count": 5
+    }
+  ]
+}

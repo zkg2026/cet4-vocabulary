@@ -1,0 +1,8 @@
+# Build-time dependencies (not needed to *use* the dataset).
+# Tested with Python 3.13 on Windows 11 and Ubuntu (GitHub Actions).
+
+# Parsing the official syllabus PDF (decryption is handled internally by MuPDF).
+pymupdf>=1.24
+
+# Only needed if you want to extract stardict.csv from ECDICT's stardict.7z yourself.
+py7zr>=0.20

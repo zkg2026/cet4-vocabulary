@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "name": "CET-4 Open Vocabulary / 开源大学英语四级词汇库",
+  "generated_on": "2026-12-29",
+  "license": "MIT (code and dataset); see LICENSE and docs/THIRD_PARTY_NOTICES.md",
+  "sources": {
+    "official_syllabus": {
+      "title": "全国大学英语四、六级考试大纲（2016年修订版）",
+      "publisher": "全国大学英语四、六级考试委员会 / 教育部教育考试院",
+      "page": "https://cet.neea.edu.cn/html1/folder/16113/1588-1.htm",
+      "pdf_url": "https://cet.neea.edu.cn/res/Home/1704/55b02330ac17274664f06d9d3db8249d.pdf",
+      "pdf_sha256": "9166d3c03b7bc43abd9d9df91bd2ef8085b4419286f1e5ca100dea68f3cfd1f1",
+      "vocab_printed_pages": "16-144",
+      "vocab_pdf_pages": "21-149"
+    },
+    "ecdict": {
+      "url": "https://github.com/skywind3000/ECDICT",
+      "license": "MIT",
+      "commit": "c1643ac0235c55445b07b0bbe551c0f26899afbc",
+      "archive_sha256": "f370a0ecb58ada758d9dfe739db1667fd4ed87ed3055a4a7cb6c7054ecdf83d6",
+      "note": "stardict.csv extracted from stardict.7z"
+    }
+  },
+  "official_table": {
+    "rows_extracted": 5377,
+    "cet4_primary_rows": 4114,
+    "cet6_starred_rows": 1263,
+    "rows_per_full_page": 42,
+    "full_pages": 128,
+    "last_page_rows": 1,
+    "stated_total_in_preface": 5418,
+    "homograph_groups": 74,
+    "note": "The preface states 5418 entries, but the actual table grid contains 42 rows x 128 pages + 1 row = 5377 headword rows. See docs/DATA_SOURCES.md."
+  },
+  "cet4_dataset": {
+    "total_words": 6292,
+    "core_headwords": 4126,
+    "derivative_only": 2166,
+    "headword_and_derivative": 3,
+    "with_phonetic": 6230,
+    "with_chinese_translation": 6292,
+    "with_english_definition": 6273,
+    "also_cet6_headword": 5,
+    "ecdict_cet4_tag": 3396,
+    "ecdict_cet6_tag": 3737,
+    "bonus_cet6_starred_headwords": 1281
+  },
+  "files": {
+    "json": "data/cet4_words.json",
+    "jsonl": "data/cet4_words.jsonl",
+    "csv": "data/cet4_words.csv",
+    "tsv": "data/cet4_words.tsv",
+    "anki": "data/cet4_anki.tsv",
+    "headwords_txt": "data/cet4_headwords.txt",
+    "words_txt": "data/cet4_words.txt",
+    "official_syllabus": "data/official_syllabus.json",
+    "by_letter": "data/by_letter/",
+    "markdown_wordlists": "wordlists/",
+    "offline_search": "web/index.html"
+  },
+  "build_notes": [
+    {
+      "page": 78,
+      "raw": "instal(l)ation",
+      "kept": [
+        "installation"
+      ],
+      "not_emitted": [
+        "instalation"
+      ]
+    }
+  ]
+}

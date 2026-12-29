@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this dataset in teaching, research or an application, please cite it as below."
+title: "CET-4 Open Vocabulary: an open, reproducible College English Test Band 4 word list"
+version: "1.0.0"
+date-released: "2026-12-29"
+license: "MIT"
+authors:
+  - name: "zkg2026"
+url: "https://github.com/zkg2026/cet4-vocabulary"
+repository-artifact: "https://github.com/zkg2026/cet4-vocabulary"
+keywords:
+  - CET-4
+  - College English Test
+  - English vocabulary
+  - word list
+  - open data
+  - ECDICT
+abstract: >-
+  6,292 CET-4 vocabulary entries (4,126 syllabus headwords and 2,166 derivatives)
+  extracted from the official 2016 CET syllabus (5,377 table rows: 4,114 CET-4 and
+  1,263 starred CET-6 rows) and enriched with phonetics, Chinese and English
+  definitions, inflections and frequency data from ECDICT (MIT). Exported as JSON,
+  JSONL, CSV, TSV, TXT, Anki deck, Markdown word lists and an offline web search page.
