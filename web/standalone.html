@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>开源四级词汇 · CET-4 Open Vocabulary</title>
-  <meta name="description" content="基于官方大纲与开源词典构建的完整大学英语四级词汇库，支持离线搜索、音标、释义、例句与派生词。" />
+  <meta name="description" content="基于官方大纲与开源词典构建的完整大学英语四级词汇库，支持离线搜索、每日任务、错词本与间隔复习。" />
   <style>
     :root {
       --bg: #f6f7f9;
@@ -19,6 +19,10 @@
       --green-soft: #e6f4ec;
       --amber: #9a6700;
       --amber-soft: #fff4d6;
+      --red: #c0392b;
+      --red-soft: #fdecea;
+      --purple: #7c3aed;
+      --purple-soft: #f3e8ff;
       --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 8px 24px rgba(16, 24, 40, .05);
       --radius: 14px;
     }
@@ -36,6 +40,10 @@
         --green-soft: #12291d;
         --amber: #e3b341;
         --amber-soft: #2d2410;
+        --red: #ff7b72;
+        --red-soft: #3a1512;
+        --purple: #c4a5ff;
+        --purple-soft: #2a1a3e;
         --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
       }
     }
@@ -52,9 +60,14 @@
       --green-soft: #12291d;
       --amber: #e3b341;
       --amber-soft: #2d2410;
+      --red: #ff7b72;
+      --red-soft: #3a1512;
+      --purple: #c4a5ff;
+      --purple-soft: #2a1a3e;
       --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html, body { margin: 0; padding: 0; }
     body {
       background: var(--bg);
@@ -72,15 +85,35 @@
     .hero-actions { display: flex; gap: 8px; align-items: center; }
     .icon-btn {
       border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      border-radius: 10px; padding: 7px 11px; font-size: 13px; cursor: pointer;
+      border-radius: 10px; padding: 7px 11px; font-size: 13px; cursor: pointer; display: inline-block;
     }
-    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+    .stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; }
     .stat {
       background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
       padding: 5px 12px; font-size: 13px; color: var(--muted); box-shadow: var(--shadow);
     }
     .stat b { color: var(--text); font-weight: 650; }
+
+    /* ---------- tabs ---------- */
+    .tabs { display: flex; gap: 4px; margin: 0 0 16px; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
+    .tabs button {
+      border: 0; background: transparent; color: var(--muted); font-size: 14px; padding: 10px 14px;
+      cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; border-radius: 9px 9px 0 0;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .tabs button:hover { color: var(--text); }
+    .tabs button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 650; }
+    .tab-badge {
+      background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 700;
+      border-radius: 999px; padding: 1px 7px; min-width: 20px; text-align: center;
+    }
+    .tab-badge:empty { display: none; }
+    .tabpane { display: none; }
+    .tabpane.active { display: block; }
+    .notice { background: var(--amber-soft); color: var(--amber); border-radius: 10px; padding: 9px 14px; font-size: 13px; margin-bottom: 14px; }
+
+    /* ---------- library ---------- */
     .panel {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       box-shadow: var(--shadow); padding: 14px; position: sticky; top: 10px; z-index: 5;
@@ -125,6 +158,11 @@
     .badge.core { background: var(--green-soft); color: var(--green); }
     .badge.deriv { background: var(--accent-soft); color: var(--accent); }
     .badge.cet6 { background: var(--amber-soft); color: var(--amber); }
+    .badge.hf { background: var(--purple-soft); color: var(--purple); }
+    .badge.st-new { background: var(--surface-2); color: var(--muted); }
+    .badge.st-learning { background: var(--amber-soft); color: var(--amber); }
+    .badge.st-mastered { background: var(--green-soft); color: var(--green); }
+    .badge.st-wrong { background: var(--red-soft); color: var(--red); }
     .pos-line { margin-top: 6px; font-size: 15px; }
     .pos-line .pos { color: var(--accent); font-style: italic; font-weight: 600; margin-right: 4px; }
     .meaning-sep { color: var(--muted); margin: 0 4px; }
@@ -132,9 +170,9 @@
     .card.open .extra { display: block; }
     .extra-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; }
     @media (max-width: 720px) { .extra-grid { grid-template-columns: 1fr; } }
-    .extra h4 { margin: 0 0 4px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
-    .extra ul { margin: 0; padding-left: 18px; }
-    .extra li { margin: 2px 0; }
+    .extra h4, .flash-answer h4 { margin: 0 0 4px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .extra ul, .flash-answer ul { margin: 0; padding-left: 18px; }
+    .extra li, .flash-answer li { margin: 2px 0; }
     .def { color: var(--muted); }
     .meta-line { margin-top: 10px; color: var(--muted); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
     .related { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
@@ -143,6 +181,12 @@
       padding: 2px 9px; font-size: 12.5px; cursor: pointer;
     }
     .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .actions-row { display: flex; gap: 8px; flex-wrap: wrap; grid-column: 1 / -1; margin-top: 2px; }
+    .mini-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 8px;
+      padding: 4px 10px; font-size: 12.5px; cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
     .more-wrap { text-align: center; margin-top: 16px; }
     .more-btn {
       background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 10px;
@@ -154,11 +198,97 @@
     footer { margin-top: 34px; color: var(--muted); font-size: 12.5px; text-align: center; line-height: 1.9; }
     mark { background: var(--amber-soft); color: inherit; border-radius: 3px; padding: 0 1px; }
     .kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; font-size: 11px; color: var(--muted); background: var(--surface-2); }
+
+    /* ---------- study / task / review / stats ---------- */
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .mcard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px 15px; box-shadow: var(--shadow); }
+    .mcard .k { font-size: 12.5px; color: var(--muted); }
+    .mcard .v { font-size: 25px; font-weight: 750; margin: 2px 0 0; line-height: 1.25; letter-spacing: -.01em; }
+    .mcard .v small { font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+    .mcard .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .progress { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress > .bar { height: 100%; background: var(--accent); border-radius: 999px; transition: width .25s ease; }
+    .progress.green > .bar { background: var(--green); }
+    .panel-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 16px 18px; margin-bottom: 14px;
+    }
+    .panel-card h3 { margin: 0 0 12px; font-size: 15px; }
+    .panel-card h3 .muted { font-weight: 500; font-size: 12.5px; }
+    .muted-p { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+    .task-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .task-queue { margin-top: 12px; font-size: 13px; color: var(--muted); line-height: 1.8; }
+    .task-queue b { color: var(--text); }
+    .primary-btn {
+      background: var(--accent); color: #fff; border: 0; border-radius: 11px; padding: 11px 22px;
+      font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow);
+    }
+    .primary-btn:hover { filter: brightness(1.07); }
+    .primary-btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+    .ghost-btn {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 11px;
+      padding: 10px 16px; font-size: 14px; cursor: pointer;
+    }
+    .ghost-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .ghost-btn.danger:hover { border-color: var(--red); color: var(--red); }
+    .hint { font-size: 12.5px; color: var(--muted); }
+    .study-top { display: flex; align-items: center; gap: 12px; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+    .flash {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow);
+      padding: 32px 26px 26px; text-align: center; min-height: 320px;
+    }
+    .flash-head { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+    .flash-word { font-size: clamp(34px, 6vw, 52px); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; word-break: break-word; }
+    .flash-phon { color: var(--muted); font-size: 17px; margin-top: 8px; font-family: "Segoe UI", "Lucida Sans Unicode", "Arial Unicode MS", sans-serif; }
+    .flash-tip { color: var(--muted); font-size: 12.5px; margin-top: 16px; }
+    .flash-answer { margin: 22px auto 0; max-width: 660px; text-align: left; border-top: 1px dashed var(--border); padding-top: 18px; }
+    .flash-answer .extra-grid { gap: 12px 22px; }
+    .flash-answer .pos { color: var(--accent); font-style: italic; font-weight: 600; margin-right: 4px; }
+    .flash-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+    .grade { border: 0; border-radius: 12px; padding: 12px 22px; font-size: 15px; font-weight: 650; cursor: pointer; min-width: 132px; }
+    .grade.bad { background: var(--red-soft); color: var(--red); }
+    .grade.hard { background: var(--amber-soft); color: var(--amber); }
+    .grade.ok { background: var(--green-soft); color: var(--green); }
+    .grade:hover { filter: brightness(.97); }
+    .flash-done { padding: 26px 8px; }
+    .flash-done h2 { margin: 0 0 8px; font-size: 26px; }
+    .flash-done p { color: var(--muted); margin: 6px 0; }
+    .done-stats { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 16px 0 4px; }
+    .done-pill { border-radius: 12px; padding: 8px 16px; font-size: 14px; font-weight: 600; }
+    .done-pill.ok { background: var(--green-soft); color: var(--green); }
+    .done-pill.hard { background: var(--amber-soft); color: var(--amber); }
+    .done-pill.bad { background: var(--red-soft); color: var(--red); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 20px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .field input, .field select {
+      width: 100%; padding: 9px 11px; font-size: 14px; color: var(--text); background: var(--surface-2);
+      border: 1.5px solid transparent; border-radius: 10px; outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--accent); background: var(--surface); }
+    .field .hint { margin-top: 4px; }
+    .wtable-wrap { overflow-x: auto; }
+    .wtable { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .wtable th, .wtable td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .wtable th { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .wtable tr:last-child td { border-bottom: 0; }
+    .wtable td.w { font-weight: 650; white-space: nowrap; }
+    .wtable td.ph { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+    .wtable td.mn { color: var(--muted); font-size: 13px; max-width: 360px; }
+    .wtable td.nw { color: var(--red); font-weight: 700; text-align: center; }
+    .bars { display: flex; align-items: flex-end; gap: 10px; height: 130px; padding-top: 8px; }
+    .bars .col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+    .bars .num { font-size: 11px; color: var(--muted); }
+    .bars .track { width: 100%; max-width: 40px; flex: 1; display: flex; align-items: flex-end; background: var(--surface-2); border-radius: 7px; overflow: hidden; }
+    .bars .b { width: 100%; background: var(--accent); border-radius: 7px 7px 0 0; min-height: 3px; transition: height .25s ease; }
+    .bars .lbl { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
     @media (max-width: 560px) {
       .wrap { padding: 18px 12px 48px; }
       .panel { position: static; }
       .badges { margin-left: 0; }
       .word { font-size: 19px; }
+      .flash { padding: 24px 16px 20px; }
+      .grade { min-width: 0; flex: 1 1 90px; padding: 11px 8px; }
     }
   </style>
 </head>
@@ -167,7 +297,7 @@
     <header class="hero">
       <div class="brand">
         <h1>开源四级词汇 <span style="font-weight:500;color:var(--muted);font-size:.55em;">CET-4 Open Vocabulary</span></h1>
-        <p>官方大纲词形 × MIT 开源词典释义 · 可离线搜索 · 数据可自由复用</p>
+        <p>官方大纲词形 × MIT 开源词典释义 · 离线检索 · 每日任务 · 错词本间隔复习</p>
       </div>
       <div class="hero-actions">
         <button class="icon-btn" id="themeBtn" type="button" title="切换深浅色">🌓 主题</button>
@@ -177,39 +307,166 @@
 
     <div class="stats" id="stats" aria-live="polite"></div>
 
-    <section class="panel" aria-label="搜索与筛选">
-      <div class="search-row">
-        <div class="search-box">
-          <span class="glass" aria-hidden="true">⌕</span>
-          <input id="search" type="search" autocomplete="off" spellcheck="false"
-                 placeholder="搜索单词、中文释义或英文解释…（按 / 聚焦）" aria-label="搜索单词" />
-          <button class="clear" id="clearBtn" type="button" title="清空" aria-label="清空搜索">×</button>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="功能分区">
+      <button type="button" data-tab="lib" class="active">📚 词库检索</button>
+      <button type="button" data-tab="task">🗓️ 今日任务 <span class="tab-badge" id="taskBadge"></span></button>
+      <button type="button" data-tab="review">🔁 复习 · 错词本</button>
+      <button type="button" data-tab="stats">📊 统计与设置</button>
+    </nav>
+
+    <div class="notice" id="storageWarn" hidden>当前浏览器禁用了本地存储（localStorage），本次学习进度在关闭页面后不会保留。建议用 Edge / Chrome 打开，或不要使用无痕模式。</div>
+
+    <!-- ================= 词库检索 ================= -->
+    <section id="tab-lib" class="tabpane active" aria-label="词库检索">
+      <section class="panel" aria-label="搜索与筛选">
+        <div class="search-row">
+          <div class="search-box">
+            <span class="glass" aria-hidden="true">⌕</span>
+            <input id="search" type="search" autocomplete="off" spellcheck="false"
+                   placeholder="搜索单词、中文释义或英文解释…（按 / 聚焦）" aria-label="搜索单词" />
+            <button class="clear" id="clearBtn" type="button" title="清空" aria-label="清空搜索">×</button>
+          </div>
+          <button class="random-btn" id="randomBtn" type="button" title="随机抽取一个词">🎲 随机</button>
         </div>
-        <button class="random-btn" id="randomBtn" type="button" title="随机抽取一个词">🎲 随机</button>
+        <div class="filters">
+          <div class="seg" id="roleSeg" role="tablist" aria-label="词条类型">
+            <button type="button" data-role="all" class="active">全部</button>
+            <button type="button" data-role="core">核心词</button>
+            <button type="button" data-role="deriv">大纲派生词</button>
+            <button type="button" data-role="hf">高频词</button>
+          </div>
+          <select id="letterSel" aria-label="按首字母筛选"></select>
+          <span style="font-size:12.5px;color:var(--muted);">点击词条可展开释义、词形、大纲页码与「加入错词本」操作</span>
+        </div>
+      </section>
+
+      <div class="result-bar">
+        <span id="resultCount">正在加载词库…</span>
+        <span id="tip"></span>
       </div>
-      <div class="filters">
-        <div class="seg" id="roleSeg" role="tablist" aria-label="词条类型">
-          <button type="button" data-role="all" class="active">全部</button>
-          <button type="button" data-role="core">核心词</button>
-          <button type="button" data-role="deriv">大纲派生词</button>
-        </div>
-        <select id="letterSel" aria-label="按首字母筛选"></select>
-        <span style="font-size:12.5px;color:var(--muted);">点击词条可展开全部释义、词形与大纲页码</span>
+      <div class="list" id="list"></div>
+      <div class="more-wrap" id="moreWrap" style="display:none;">
+        <button class="more-btn" id="moreBtn" type="button">加载更多</button>
+      </div>
+      <div class="empty" id="empty" style="display:none;">
+        <p><b>没有找到匹配的词条</b></p>
+        <p>试试更短的关键词，或切换到「全部」与「全部字母」。</p>
       </div>
     </section>
 
-    <div class="result-bar">
-      <span id="resultCount">正在加载词库…</span>
-      <span id="tip"></span>
-    </div>
-    <div class="list" id="list"></div>
-    <div class="more-wrap" id="moreWrap" style="display:none;">
-      <button class="more-btn" id="moreBtn" type="button">加载更多</button>
-    </div>
-    <div class="empty" id="empty" style="display:none;">
-      <p><b>没有找到匹配的词条</b></p>
-      <p>试试更短的关键词，或切换到「全部」与「全部字母」。</p>
-    </div>
+    <!-- ================= 今日任务 ================= -->
+    <section id="tab-task" class="tabpane" aria-label="今日任务">
+      <div class="grid-cards" id="taskCards"></div>
+      <div class="panel-card">
+        <div class="task-actions">
+          <button class="primary-btn" id="startTaskBtn" type="button">开始今日任务</button>
+          <button class="ghost-btn" id="extraNewBtn" type="button">加练 10 个新词</button>
+          <button class="ghost-btn" id="gotoSettingsBtn" type="button">⚙ 调整每日任务</button>
+        </div>
+        <div class="task-queue" id="taskQueueInfo"></div>
+      </div>
+      <div class="panel-card">
+        <h3>任务规则与复习间隔</h3>
+        <p class="muted-p" style="margin-bottom:6px;">每日任务 = <b>到期复习词</b>（错词本优先）+ <b>今日新词</b>（按你设置的顺序与范围抽取）。每天的新词数与复习上限都可以在「统计与设置」里随时修改，立即生效。</p>
+        <p class="muted-p" style="margin-bottom:0;">答「认识」：间隔按 <b>1 → 2 → 4 → 7 → 15 天</b> 递增，连续答对 6 次记为「已掌握」；答「模糊」：阶段回退一级，次日再复习；答「不认识」：进入错词本、当天再出现一次，之后按 1 天间隔重新排队，连续答对 3 次后自动移出错词本。</p>
+      </div>
+    </section>
+
+    <!-- ================= 复习 · 错词本 ================= -->
+    <section id="tab-review" class="tabpane" aria-label="复习与错词本">
+      <div class="grid-cards" id="reviewCards"></div>
+      <div class="panel-card">
+        <div class="task-actions">
+          <button class="primary-btn" id="startDueBtn" type="button">复习到期词</button>
+          <button class="ghost-btn" id="startWrongBtn" type="button">复习错词本</button>
+          <button class="ghost-btn" id="startHfBtn" type="button">高频词复习</button>
+        </div>
+        <div class="task-queue" id="reviewInfo"></div>
+      </div>
+      <div class="panel-card">
+        <h3>错词本 <span class="muted" id="wrongCountLabel"></span></h3>
+        <p class="muted-p">答「不认识」的词会自动进入这里；连续答对 3 次后自动移出，也可以手动移除。点击「查看」可跳回词库查看完整释义。</p>
+        <div class="wtable-wrap" id="wrongList"></div>
+      </div>
+    </section>
+
+    <!-- ================= 统计与设置 ================= -->
+    <section id="tab-stats" class="tabpane" aria-label="统计与设置">
+      <div class="panel-card">
+        <h3>每日任务设置</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label for="setNew">每日新词数</label>
+            <input id="setNew" type="number" min="0" max="300" step="1" inputmode="numeric" />
+            <div class="hint">建议 15–40；设为 0 表示今天只复习不学新词</div>
+          </div>
+          <div class="field">
+            <label for="setReview">每日复习上限</label>
+            <input id="setReview" type="number" min="0" max="500" step="1" inputmode="numeric" />
+            <div class="hint">每日任务中最多安排的到期复习词数量</div>
+          </div>
+          <div class="field">
+            <label for="setOrder">新词学习顺序</label>
+            <select id="setOrder">
+              <option value="freq">高频优先（按词频与柯林斯星级）</option>
+              <option value="alpha">字母顺序（A → Z）</option>
+              <option value="core">核心词头优先</option>
+              <option value="random">随机抽取</option>
+            </select>
+            <div class="hint">只影响新词，不影响到期复习</div>
+          </div>
+          <div class="field">
+            <label for="setScope">新词范围</label>
+            <select id="setScope">
+              <option value="all">全部词条（6,292）</option>
+              <option value="core">仅大纲核心词头（4,126）</option>
+              <option value="hf">仅高频词（3,154）</option>
+            </select>
+            <div class="hint">高频词 = BNC/当代语料前 2000 或柯林斯 ≥4 星或牛津 3000</div>
+          </div>
+          <div class="field">
+            <label for="setExam">考试日期（可选）</label>
+            <input id="setExam" type="date" />
+            <div class="hint">设置后今日任务页会显示倒计时</div>
+          </div>
+        </div>
+        <div class="task-actions" style="margin-top:16px;">
+          <button class="primary-btn" id="saveSettingsBtn" type="button">保存设置</button>
+          <button class="ghost-btn" id="resetTodayBtn" type="button">重置今日进度</button>
+          <span class="hint" id="settingsHint"></span>
+        </div>
+      </div>
+
+      <div class="grid-cards" id="statCards"></div>
+
+      <div class="panel-card">
+        <h3>最近 7 天作答量</h3>
+        <div class="bars" id="bars"></div>
+      </div>
+
+      <div class="panel-card">
+        <h3>学习记录（只保存在本机浏览器）</h3>
+        <p class="muted-p">学习进度保存在当前浏览器的 localStorage 中，不会上传到任何服务器。换浏览器、换电脑或清理浏览器数据前，请先导出备份。</p>
+        <div class="task-actions">
+          <button class="ghost-btn" id="exportBtn" type="button">⬇ 导出学习记录</button>
+          <button class="ghost-btn" id="importBtn" type="button">⬆ 导入学习记录</button>
+          <input type="file" id="importFile" accept=".json,application/json" hidden />
+          <button class="ghost-btn danger" id="clearAllBtn" type="button">清空全部学习记录</button>
+        </div>
+        <div class="hint" id="ioHint" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- ================= 学习（闪卡） ================= -->
+    <section id="tab-study" class="tabpane" aria-label="学习">
+      <div class="study-top">
+        <button class="ghost-btn" id="studyExitBtn" type="button">← 退出学习</button>
+        <span id="studyTitle"></span>
+        <span id="studyProgress"></span>
+      </div>
+      <div class="progress"><div class="bar" id="studyBar" style="width:0%"></div></div>
+      <div class="flash" id="flashCard" style="margin-top:12px;"></div>
+    </section>
 
     <footer>
       <div>数据来源：《全国大学英语四、六级考试大纲（2016 年修订版）》词表 · <a href="https://github.com/skywind3000/ECDICT" target="_blank" rel="noopener">ECDICT</a>（MIT）</div>
@@ -229,13 +486,25 @@ window.CET4_WORDS = [{"id":"a","word":"a","word_lower":"a","phonetic":"/ə; eɪ/
     var WORDS = Array.isArray(window.CET4_WORDS) ? window.CET4_WORDS : [];
     var META = window.CET4_META || { total: WORDS.length, core: 0, derivative_only: 0 };
     var PAGE_SIZE = 60;
-    var state = { query: "", role: "all", letter: "all", shown: PAGE_SIZE, filtered: [] };
+    var STORE_KEY = "cet4-study-v1";
+    var MASTER_BOX = 6;
+    // 连续答对 n 次后的下次复习间隔（天）；第 6 次记为已掌握，不再排期
+    var BOX_DAYS = [0, 1, 2, 4, 7, 15, 0];
+    var DEFAULT_SETTINGS = { dailyNew: 20, dailyReview: 60, order: "freq", scope: "all", examDate: "" };
+    var ORDER_LABEL = { freq: "高频优先", alpha: "字母顺序", core: "核心词优先", random: "随机抽取" };
+    var SCOPE_LABEL = { all: "全部词条", core: "仅核心词头", hf: "仅高频词" };
+    var HF_TOTAL = 0;
 
     var $ = function (id) { return document.getElementById(id); };
     var searchEl = $("search"), listEl = $("list"), countEl = $("resultCount"),
         moreWrap = $("moreWrap"), moreBtn = $("moreBtn"), emptyEl = $("empty"),
-        clearBtn = $("clearBtn"), letterSel = $("letterSel");
+        clearBtn = $("clearBtn"), letterSel = $("letterSel"),
+        flashCard = $("flashCard");
+    var state = { query: "", role: "all", letter: "all", shown: PAGE_SIZE, filtered: [] };
+    var pane = "lib";
+    var session = null;
 
+    // ------------------------------------------------------------------ utils
     function esc(s) {
       return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
         return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -256,8 +525,42 @@ window.CET4_WORDS = [{"id":"a","word":"a","word_lower":"a","phonetic":"/ə; eɪ/
       return safe;
     }
     function roleOf(e) { return e.syllabus && e.syllabus.is_core_headword ? "core" : "deriv"; }
+    function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+    function fmtDate(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+    function todayStr() { return fmtDate(new Date()); }
+    function addDays(dateStr, n) {
+      var p = String(dateStr).split("-");
+      var d = new Date(+p[0], +p[1] - 1, +p[2]);
+      d.setDate(d.getDate() + n);
+      return fmtDate(d);
+    }
+    function daysBetween(a, b) {
+      var pa = a.split("-"), pb = b.split("-");
+      var ta = Date.UTC(+pa[0], +pa[1] - 1, +pa[2]), tb = Date.UTC(+pb[0], +pb[1] - 1, +pb[2]);
+      return Math.round((tb - ta) / 86400000);
+    }
+    function pct(a, b) { return b > 0 ? Math.min(100, Math.round(a / b * 100)) : 0; }
+    function pctLabel(a, b) {
+      if (!b) return "0%";
+      var v = a / b * 100;
+      if (v > 0 && v < 1) return v.toFixed(1) + "%";
+      return Math.round(v) + "%";
+    }
+    function num(n) { return Number(n || 0).toLocaleString(); }
 
-    // Build search index once (normalised haystack per entry).
+    // ------------------------------------------------------------------ data index
+    function freqRank(e) {
+      var f = e.frequency || {}, vals = [];
+      if (f.bnc) vals.push(f.bnc);
+      if (f.contemporary) vals.push(f.contemporary);
+      var r = vals.length ? Math.min.apply(null, vals) : 999999;
+      return r - (e.collins || 0) * 200 - (e.oxford_3000 ? 300 : 0);
+    }
+    function isHighFreq(e) {
+      var f = e.frequency || {};
+      return !!((f.bnc && f.bnc <= 2000) || (f.contemporary && f.contemporary <= 2000) || (e.collins || 0) >= 4 || e.oxford_3000);
+    }
+    var BY_ID = {};
     WORDS.forEach(function (e) {
       e._hay = norm([
         e.word, e.phonetic, (e.translations || []).map(function (t) { return t.pos + " " + t.meaning; }).join(" "),
@@ -266,54 +569,224 @@ window.CET4_WORDS = [{"id":"a","word":"a","word_lower":"a","phonetic":"/ə; eɪ/
         (e.syllabus && e.syllabus.related_words || []).join(" ")
       ].join(" "));
       e._first = norm(e.word_lower || e.word).charAt(0);
+      e._fr = freqRank(e);
+      e._hf = isHighFreq(e);
+      e._core = roleOf(e) === "core";
+      if (e._hf) HF_TOTAL++;
+      BY_ID[e.id] = e;
     });
 
-    // Letter dropdown
-    (function initLetters() {
-      var counts = {};
-      WORDS.forEach(function (e) { var k = e._first || "#"; counts[k] = (counts[k] || 0) + 1; });
-      var opts = ['<option value="all">全部字母</option>'];
-      Object.keys(counts).sort().forEach(function (k) {
-        opts.push('<option value="' + esc(k) + '">' + esc(k.toUpperCase()) + "（" + counts[k] + "）</option>");
-      });
-      letterSel.innerHTML = opts.join("");
-    })();
-
-    // Stats chips
-    $("stats").innerHTML = [
-      "<span class='stat'><b>" + WORDS.length.toLocaleString() + "</b> 个四级词条</span>",
-      "<span class='stat'><b>" + (META.core || WORDS.filter(function (e) { return roleOf(e) === "core"; }).length).toLocaleString() + "</b> 个核心词</span>",
-      "<span class='stat'><b>" + (META.derivative_only || 0).toLocaleString() + "</b> 个大纲派生词</span>",
-      "<span class='stat'>官方词表 <b>5,377</b> 行（4,114 四级 / 1,263 六级）</span>",
-      "<span class='stat'>含音标 <b>" + WORDS.filter(function (e) { return e.phonetic; }).length.toLocaleString() + "</b></span>"
-    ].join("");
-
-    function applyFilters(resetPage) {
-      var tokens = norm(state.query).split(/\s+/).filter(Boolean);
-      var q = tokens[0] || "";
-      state.filtered = WORDS.filter(function (e) {
-        if (state.role === "core" && roleOf(e) !== "core") return false;
-        if (state.role === "deriv" && roleOf(e) !== "deriv") return false;
-        if (state.letter !== "all" && e._first !== state.letter) return false;
-        for (var i = 0; i < tokens.length; i++) {
-          if (e._hay.indexOf(tokens[i]) === -1) return false;
+    // ------------------------------------------------------------------ storage
+    var storeOK = true;
+    function defaultDB() {
+      return { settings: { dailyNew: DEFAULT_SETTINGS.dailyNew, dailyReview: DEFAULT_SETTINGS.dailyReview, order: DEFAULT_SETTINGS.order, scope: DEFAULT_SETTINGS.scope, examDate: DEFAULT_SETTINGS.examDate }, words: {}, days: {}, streak: { last: "", count: 0 } };
+    }
+    function loadDB() {
+      var db = defaultDB();
+      try {
+        var raw = window.localStorage.getItem(STORE_KEY);
+        if (!raw) return db;
+        var obj = JSON.parse(raw);
+        if (obj && typeof obj === "object") {
+          if (obj.settings && typeof obj.settings === "object") {
+            var s = obj.settings;
+            if (typeof s.dailyNew === "number" && s.dailyNew >= 0) db.settings.dailyNew = Math.min(300, Math.round(s.dailyNew));
+            if (typeof s.dailyReview === "number" && s.dailyReview >= 0) db.settings.dailyReview = Math.min(500, Math.round(s.dailyReview));
+            if (ORDER_LABEL[s.order]) db.settings.order = s.order;
+            if (SCOPE_LABEL[s.scope]) db.settings.scope = s.scope;
+            if (typeof s.examDate === "string") db.settings.examDate = s.examDate;
+          }
+          if (obj.words && typeof obj.words === "object") db.words = obj.words;
+          if (obj.days && typeof obj.days === "object") db.days = obj.days;
+          if (obj.streak && typeof obj.streak === "object") db.streak = { last: obj.streak.last || "", count: obj.streak.count || 0 };
         }
-        return true;
-      });
-      if (q) {
-        state.filtered.sort(function (a, b) {
-          var aw = norm(a.word), bw = norm(b.word);
-          var ax = aw === q ? 0 : aw.indexOf(q) === 0 ? 1 : aw.indexOf(q) > -1 ? 2 : 3;
-          var bx = bw === q ? 0 : bw.indexOf(q) === 0 ? 1 : bw.indexOf(q) > -1 ? 2 : 3;
-          if (ax !== bx) return ax - bx;
-          return aw < bw ? -1 : aw > bw ? 1 : 0;
-        });
+      } catch (err) {
+        storeOK = false;
       }
-      if (resetPage !== false) state.shown = PAGE_SIZE;
-      render();
+      return db;
+    }
+    function save() {
+      if (!storeOK) return;
+      try { window.localStorage.setItem(STORE_KEY, JSON.stringify(DB)); } catch (err) { storeOK = false; $("storageWarn").hidden = false; }
+    }
+    function todayDay() {
+      var t = todayStr();
+      if (!DB.days[t]) DB.days[t] = { nw: 0, rev: 0, ok: 0, hard: 0, bad: 0, ans: 0 };
+      return DB.days[t];
+    }
+    var DB = loadDB();
+    if (!storeOK) $("storageWarn").hidden = false;
+
+    // ------------------------------------------------------------------ study state helpers
+    function statusOf(e) {
+      var w = DB.words[e.id];
+      if (!w) return { cls: "new", label: "未学" };
+      if (w.mastered) return { cls: "mastered", label: "已掌握" };
+      if (w.inWrong) return { cls: "wrong", label: "错词 ×" + (w.wrong || 1) };
+      return { cls: "learning", label: "学习中" };
+    }
+    function isDue(w, today) { return !!(w && !w.mastered && w.due && w.due <= today); }
+    function dueIds(today) {
+      var wrongDue = [], normalDue = [];
+      Object.keys(DB.words).forEach(function (id) {
+        var w = DB.words[id];
+        if (!BY_ID[id] || !isDue(w, today)) return;
+        (w.inWrong ? wrongDue : normalDue).push(id);
+      });
+      wrongDue.sort(function (a, b) { return ((DB.words[b].wrong || 0) - (DB.words[a].wrong || 0)) || (DB.words[a].due < DB.words[b].due ? -1 : 1); });
+      normalDue.sort(function (a, b) { return (DB.words[a].due < DB.words[b].due ? -1 : DB.words[a].due > DB.words[b].due ? 1 : 0) || (BY_ID[a]._fr - BY_ID[b]._fr); });
+      return { wrongDue: wrongDue, normalDue: normalDue, all: wrongDue.concat(normalDue) };
+    }
+    function wrongIds() {
+      var arr = Object.keys(DB.words).filter(function (id) { return BY_ID[id] && DB.words[id].inWrong && !DB.words[id].mastered; });
+      arr.sort(function (a, b) { return ((DB.words[b].wrong || 0) - (DB.words[a].wrong || 0)) || (BY_ID[a]._fr - BY_ID[b]._fr); });
+      return arr;
+    }
+    function masteredCount() {
+      var n = 0;
+      Object.keys(DB.words).forEach(function (id) { if (DB.words[id].mastered) n++; });
+      return n;
+    }
+    function learnedCount() { return Object.keys(DB.words).filter(function (id) { return !!BY_ID[id]; }).length; }
+
+    function scopePool(scope) {
+      if (scope === "core") return WORDS.filter(function (e) { return e._core; });
+      if (scope === "hf") return WORDS.filter(function (e) { return e._hf; });
+      return WORDS.slice();
+    }
+    function orderPool(pool, order) {
+      var arr = pool.slice();
+      if (order === "alpha") {
+        arr.sort(function (a, b) { return a.word_lower < b.word_lower ? -1 : a.word_lower > b.word_lower ? 1 : 0; });
+      } else if (order === "core") {
+        arr.sort(function (a, b) {
+          if (a._core !== b._core) return a._core ? -1 : 1;
+          return a.word_lower < b.word_lower ? -1 : a.word_lower > b.word_lower ? 1 : 0;
+        });
+      } else if (order === "random") {
+        for (var i = arr.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+      } else {
+        arr.sort(function (a, b) { return (a._fr - b._fr) || (a.word_lower < b.word_lower ? -1 : 1); });
+      }
+      return arr;
+    }
+    function unseenPool(settings) {
+      var pool = scopePool(settings.scope).filter(function (e) { return !DB.words[e.id]; });
+      return orderPool(pool, settings.order);
     }
 
-    function extraHtml(e) {
+    // 今日任务队列：到期复习（错词优先）+ 今日剩余新词
+    function buildTaskQueue() {
+      var today = todayStr();
+      var s = DB.settings;
+      var day = DB.days[today] || { nw: 0, rev: 0, ok: 0, hard: 0, bad: 0, ans: 0 };
+      var remainingNew = Math.max(0, s.dailyNew - (day.nw || 0));
+      var remainingRev = Math.max(0, s.dailyReview - (day.rev || 0));
+      var due = dueIds(today);
+      var revItems = due.all.slice(0, remainingRev).map(function (id) { return { id: id, kind: "rev" }; });
+      var newItems = [];
+      if (remainingNew > 0) {
+        newItems = unseenPool(s).slice(0, remainingNew).map(function (e) { return { id: e.id, kind: "new" }; });
+      }
+      return { queue: revItems.concat(newItems), revCount: revItems.length, newCount: newItems.length, remainingNew: remainingNew, remainingRev: remainingRev, dueTotal: due.all.length, day: day };
+    }
+    function buildExtraNew(n) {
+      return unseenPool(DB.settings).slice(0, n).map(function (e) { return { id: e.id, kind: "new" }; });
+    }
+    function buildDueQueue(limit) {
+      var due = dueIds(todayStr());
+      return due.all.slice(0, limit || 100).map(function (id) { return { id: id, kind: "rev" }; });
+    }
+    function buildWrongQueue() {
+      return wrongIds().slice(0, 120).map(function (id) { return { id: id, kind: "rev" }; });
+    }
+    function buildHfQueue(limit) {
+      var pool = WORDS.filter(function (e) { return e._hf && !(DB.words[e.id] && DB.words[e.id].mastered); });
+      pool.sort(function (a, b) {
+        var wa = DB.words[a.id], wb = DB.words[b.id];
+        var pa = wa ? (wa.inWrong ? 0 : 1) : 2, pb = wb ? (wb.inWrong ? 0 : 1) : 2;
+        if (pa !== pb) return pa - pb;
+        var ba = wa ? (wa.box || 0) : -1, bb = wb ? (wb.box || 0) : -1;
+        if (ba !== bb) return ba - bb;
+        return a._fr - b._fr;
+      });
+      return pool.slice(0, limit || 50).map(function (e) { return { id: e.id, kind: "rev" }; });
+    }
+
+    // ------------------------------------------------------------------ grading (spaced repetition)
+    function touchStreak(today) {
+      var s = DB.streak || (DB.streak = { last: "", count: 0 });
+      if (s.last === today) return;
+      if (s.last && addDays(s.last, 1) === today) s.count = (s.count || 0) + 1;
+      else s.count = 1;
+      s.last = today;
+    }
+    function gradeWord(id, g) {
+      var today = todayStr();
+      var prev = DB.words[id];
+      var isNew = !prev;
+      var w = prev || { box: 0, due: "", wrong: 0, right: 0, hard: 0, lapses: 0, inWrong: false, mastered: false, first: today, last: "" };
+      if (g === "ok") {
+        w.right = (w.right || 0) + 1;
+        w.box = Math.min((w.box || 0) + 1, MASTER_BOX);
+        if (w.box >= MASTER_BOX) { w.mastered = true; w.due = ""; w.inWrong = false; }
+        else { w.mastered = false; w.due = addDays(today, BOX_DAYS[w.box]); if (w.box >= 3) w.inWrong = false; }
+      } else if (g === "hard") {
+        w.hard = (w.hard || 0) + 1;
+        w.box = Math.max(0, (w.box || 0) - 1);
+        w.mastered = false;
+        w.due = addDays(today, 1);
+      } else {
+        w.wrong = (w.wrong || 0) + 1;
+        w.lapses = (w.lapses || 0) + 1;
+        w.box = 0;
+        w.mastered = false;
+        w.inWrong = true;
+        w.due = today;
+      }
+      w.last = today;
+      DB.words[id] = w;
+      var day = todayDay();
+      if (isNew) day.nw = (day.nw || 0) + 1;
+      else if (session && session.mode === "task") day.rev = (day.rev || 0) + 1;
+      if (g === "ok") day.ok = (day.ok || 0) + 1;
+      else if (g === "hard") day.hard = (day.hard || 0) + 1;
+      else day.bad = (day.bad || 0) + 1;
+      day.ans = (day.ans || 0) + 1;
+      touchStreak(today);
+      save();
+      return { isNew: isNew, word: w };
+    }
+    function wordAction(act, id) {
+      var e = BY_ID[id];
+      if (!e) return;
+      var today = todayStr();
+      var w = DB.words[id];
+      if (act === "wrong") {
+        if (w && w.inWrong) {
+          w.inWrong = false;
+        } else {
+          if (!w) w = DB.words[id] = { box: 0, due: today, wrong: 1, right: 0, hard: 0, lapses: 0, inWrong: true, mastered: false, first: today, last: today };
+          else { w.inWrong = true; if (!w.wrong) w.wrong = 1; if (w.mastered) { w.mastered = false; w.box = 0; w.due = today; } }
+        }
+        save();
+      } else if (act === "master") {
+        if (!w) w = DB.words[id] = { box: MASTER_BOX, due: "", wrong: 0, right: 0, hard: 0, lapses: 0, inWrong: false, mastered: true, first: today, last: today };
+        else { w.mastered = true; w.box = MASTER_BOX; w.due = ""; w.inWrong = false; w.last = today; }
+        save();
+      } else if (act === "reset") {
+        delete DB.words[id];
+        save();
+      }
+      refreshTop();
+      applyFilters(false);
+    }
+
+    // ------------------------------------------------------------------ detail html (shared by list & flashcard)
+    function detailHtml(e) {
       var parts = [];
       var trs = e.translations || [];
       if (trs.length) {
@@ -350,7 +823,75 @@ window.CET4_WORDS = [{"id":"a","word":"a","word_lower":"a","phonetic":"/ə; eɪ/
         parts.push("<div style='grid-column:1/-1;'><h4>同族相关词（点击搜索）</h4><div class='related'>" +
           s.related_words.map(function (w) { return "<button type='button' class='chip' data-related='" + esc(w) + "'>" + esc(w) + "</button>"; }).join("") + "</div></div>");
       }
-      return "<div class='extra'><div class='extra-grid'>" + parts.join("") + "</div></div>";
+      return parts.join("");
+    }
+    function actionsHtml(e) {
+      var w = DB.words[e.id];
+      var label = w && w.inWrong ? "移出错词本" : "加入错词本";
+      return "<div class='actions-row'>" +
+        "<button type='button' class='mini-btn' data-act='wrong' data-id='" + esc(e.id) + "'>" + label + "</button>" +
+        "<button type='button' class='mini-btn' data-act='master' data-id='" + esc(e.id) + "'>标记已掌握</button>" +
+        "<button type='button' class='mini-btn' data-act='reset' data-id='" + esc(e.id) + "'>重置进度</button>" +
+        "</div>";
+    }
+    function extraHtml(e) {
+      return "<div class='extra'><div class='extra-grid'>" + detailHtml(e) + actionsHtml(e) + "</div></div>";
+    }
+
+    // ------------------------------------------------------------------ library list
+    (function initLetters() {
+      var counts = {};
+      WORDS.forEach(function (e) { var k = e._first || "#"; counts[k] = (counts[k] || 0) + 1; });
+      var opts = ['<option value="all">全部字母</option>'];
+      Object.keys(counts).sort().forEach(function (k) {
+        opts.push('<option value="' + esc(k) + '">' + esc(k.toUpperCase()) + "（" + counts[k] + "）</option>");
+      });
+      letterSel.innerHTML = opts.join("");
+    })();
+
+    function renderStatsChips() {
+      var learned = learnedCount(), mastered = masteredCount(), wrong = wrongIds().length;
+      $("stats").innerHTML = [
+        "<span class='stat'><b>" + num(WORDS.length) + "</b> 个四级词条</span>",
+        "<span class='stat'><b>" + num(META.core || WORDS.filter(function (e) { return e._core; }).length) + "</b> 个核心词</span>",
+        "<span class='stat'><b>" + num(META.derivative_only || 0) + "</b> 个大纲派生词</span>",
+        "<span class='stat'>官方词表 <b>5,377</b> 行（4,114 四级 / 1,263 六级）</span>",
+        "<span class='stat'>高频词 <b>" + num(HF_TOTAL) + "</b></span>",
+        "<span class='stat'>我的进度：已学 <b>" + num(learned) + "</b> · 已掌握 <b>" + num(mastered) + "</b> · 错词本 <b>" + num(wrong) + "</b></span>"
+      ].join("");
+    }
+    function refreshTop() {
+      renderStatsChips();
+      var q = buildTaskQueue();
+      var left = q.queue.length;
+      var badge = $("taskBadge");
+      if (badge) badge.textContent = left ? String(left) : "";
+    }
+
+    function applyFilters(resetPage) {
+      var tokens = norm(state.query).split(/\s+/).filter(Boolean);
+      var q = tokens[0] || "";
+      state.filtered = WORDS.filter(function (e) {
+        if (state.role === "core" && !e._core) return false;
+        if (state.role === "deriv" && e._core) return false;
+        if (state.role === "hf" && !e._hf) return false;
+        if (state.letter !== "all" && e._first !== state.letter) return false;
+        for (var i = 0; i < tokens.length; i++) {
+          if (e._hay.indexOf(tokens[i]) === -1) return false;
+        }
+        return true;
+      });
+      if (q) {
+        state.filtered.sort(function (a, b) {
+          var aw = norm(a.word), bw = norm(b.word);
+          var ax = aw === q ? 0 : aw.indexOf(q) === 0 ? 1 : aw.indexOf(q) > -1 ? 2 : 3;
+          var bx = bw === q ? 0 : bw.indexOf(q) === 0 ? 1 : bw.indexOf(q) > -1 ? 2 : 3;
+          if (ax !== bx) return ax - bx;
+          return aw < bw ? -1 : aw > bw ? 1 : 0;
+        });
+      }
+      if (resetPage !== false) state.shown = PAGE_SIZE;
+      render();
     }
 
     function render() {
@@ -363,14 +904,16 @@ window.CET4_WORDS = [{"id":"a","word":"a","word_lower":"a","phonetic":"/ə; eɪ/
       clearBtn.style.display = state.query ? "block" : "none";
       emptyEl.style.display = total ? "none" : "block";
       listEl.innerHTML = slice.map(function (e) {
-        var s = e.syllabus || {};
-        var isCore = roleOf(e) === "core";
+        var isCore = e._core;
+        var st = statusOf(e);
         var trs = (e.translations || []).slice(0, 2).map(function (t) {
           return (t.pos ? "<span class='pos'>" + esc(t.pos) + "</span>" : "") + highlight(t.meaning, tokens);
         }).join("<span class='meaning-sep'>；</span>");
         var more = (e.translations || []).length > 2 ? "<span class='meaning-sep'>…</span>" : "";
         var badges = "<span class='badge " + (isCore ? "core" : "deriv") + "'>" + (isCore ? "核心词" : "大纲派生词") + "</span>";
+        if (e._hf) badges += "<span class='badge hf'>高频</span>";
         if (e.also_cet6_headword) badges += "<span class='badge cet6'>另有 CET-6 同形词</span>";
+        badges += "<span class='badge st-" + st.cls + "'>" + esc(st.label) + "</span>";
         return "<article class='card' data-id='" + esc(e.id) + "'>" +
           "<div class='card-head'><span class='word'>" + highlight(e.word, tokens) + "</span>" +
           (e.phonetic ? "<span class='phonetic'>" + highlight(e.phonetic, tokens) + "</span>" : "") +
@@ -382,7 +925,349 @@ window.CET4_WORDS = [{"id":"a","word":"a","word_lower":"a","phonetic":"/ə; eɪ/
       moreBtn.textContent = "加载更多（还有 " + Math.max(0, total - state.shown).toLocaleString() + " 个）";
     }
 
-    // Events
+    // ------------------------------------------------------------------ task tab
+    function mcard(k, v, sub, barPct, green) {
+      return "<div class='mcard'><div class='k'>" + k + "</div><div class='v'>" + v + "</div>" +
+        (sub ? "<div class='sub'>" + sub + "</div>" : "") +
+        (typeof barPct === "number" ? "<div class='progress" + (green ? " green" : "") + "'><div class='bar' style='width:" + barPct + "%'></div></div>" : "") +
+        "</div>";
+    }
+    function renderTaskHome() {
+      var today = todayStr();
+      var s = DB.settings;
+      var day = DB.days[today] || { nw: 0, rev: 0, ok: 0, hard: 0, bad: 0, ans: 0 };
+      var q = buildTaskQueue();
+      var due = dueIds(today);
+      var wrong = wrongIds().length;
+      var streak = DB.streak && DB.streak.last ? DB.streak.count || 0 : 0;
+      var learned = learnedCount(), mastered = masteredCount();
+
+      // 预计学完日期
+      var pool = scopePool(s.scope);
+      var unseen = pool.filter(function (e) { return !DB.words[e.id]; }).length;
+      var eta = "—", etaSub = "";
+      if (s.dailyNew > 0) {
+        var daysLeft = Math.ceil(unseen / s.dailyNew);
+        eta = addDays(today, daysLeft);
+        etaSub = "剩余 " + num(unseen) + " 个未学，约 " + daysLeft + " 天";
+      } else {
+        etaSub = "每日新词数为 0";
+      }
+      var examSub = "";
+      if (s.examDate) {
+        var d = daysBetween(today, s.examDate);
+        examSub = d > 0 ? "距考试 " + d + " 天" : d === 0 ? "今天就是考试日" : "考试日已过";
+      }
+
+      var cards = [
+        mcard("今日新词", num(day.nw || 0) + " <small>/ " + num(s.dailyNew) + "</small>", "范围：" + SCOPE_LABEL[s.scope] + " · 顺序：" + ORDER_LABEL[s.order], pct(day.nw || 0, s.dailyNew), true),
+        mcard("今日复习", num(day.rev || 0) + " <small>/ " + num(s.dailyReview) + "</small>", "已完成上限的 " + pct(day.rev || 0, s.dailyReview) + "%", pct(day.rev || 0, s.dailyReview), false),
+        mcard("待复习（到期）", num(due.all.length), "其中错词本 " + num(due.wrongDue.length) + " 个", null),
+        mcard("错词本", num(wrong), "已掌握 " + num(mastered) + " / 已学 " + num(learned), null),
+        mcard("连续打卡", num(streak) + " <small>天</small>", "今日已作答 " + num(day.ans || 0) + " 次", null),
+        mcard(s.examDate ? "预计学完 · 考试" : "预计学完", eta, etaSub + (examSub ? " · " + examSub : ""), null)
+      ];
+      $("taskCards").innerHTML = cards.join("");
+
+      var btn = $("startTaskBtn");
+      if (q.queue.length) {
+        btn.disabled = false;
+        btn.textContent = (day.nw || 0) + (day.rev || 0) > 0 ? "继续今日任务（剩 " + q.queue.length + " 个）" : "开始今日任务（" + q.queue.length + " 个）";
+      } else if ((day.nw || 0) + (day.rev || 0) > 0) {
+        btn.disabled = true;
+        btn.textContent = "今日任务已完成 🎉";
+      } else {
+        btn.disabled = true;
+        btn.textContent = "今天没有待办任务";
+      }
+      var extraBtn = $("extraNewBtn");
+      var unseenInScope = unseen;
+      extraBtn.disabled = unseenInScope <= 0;
+      extraBtn.textContent = unseenInScope > 0 ? "加练 10 个新词" : "已学完全部新词";
+
+      var info = [];
+      if (q.queue.length) {
+        info.push("当前队列：<b>复习 " + q.revCount + " 个</b> + <b>新词 " + q.newCount + " 个</b>，共 <b>" + q.queue.length + " 个</b>。");
+      } else {
+        info.push("<b>今日任务已完成</b>，可以点「加练 10 个新词」继续，或去「复习 · 错词本」自由复习。");
+      }
+      info.push("今日已学新词 " + (day.nw || 0) + " / " + s.dailyNew + "，已复习 " + (day.rev || 0) + " / " + s.dailyReview + "；今天还有 " + due.all.length + " 个到期词待复习（错词本 " + due.wrongDue.length + " 个）。");
+      if (day.ans) info.push("今日作答 " + day.ans + " 次：认识 " + (day.ok || 0) + " · 模糊 " + (day.hard || 0) + " · 不认识 " + (day.bad || 0) + "。");
+      $("taskQueueInfo").innerHTML = info.join("<br>");
+    }
+
+    // ------------------------------------------------------------------ review tab
+    function renderReview() {
+      var today = todayStr();
+      var due = dueIds(today);
+      var wrong = wrongIds();
+      var mastered = masteredCount();
+      var hfLearned = 0, hfMastered = 0;
+      WORDS.forEach(function (e) {
+        if (!e._hf) return;
+        var w = DB.words[e.id];
+        if (w) hfLearned++;
+        if (w && w.mastered) hfMastered++;
+      });
+      $("reviewCards").innerHTML = [
+        mcard("到期复习", num(due.all.length), "错词本 " + num(due.wrongDue.length) + " 个 · 其他 " + num(due.normalDue.length) + " 个", null),
+        mcard("错词本", num(wrong.length), "答错即入本，连对 3 次自动移出", null),
+        mcard("已掌握", num(mastered), "连续答对 6 次即掌握", null),
+        mcard("高频词进度", num(hfLearned) + " <small>/ " + num(HF_TOTAL) + "</small>", "其中已掌握 " + num(hfMastered) + " 个", pct(hfLearned, HF_TOTAL), true)
+      ].join("");
+
+      $("startDueBtn").disabled = due.all.length === 0;
+      $("startDueBtn").textContent = due.all.length ? "复习到期词（" + Math.min(100, due.all.length) + " 个）" : "今天没有到期词";
+      $("startWrongBtn").disabled = wrong.length === 0;
+      $("startWrongBtn").textContent = wrong.length ? "复习错词本（" + Math.min(120, wrong.length) + " 个）" : "错词本为空";
+      $("startHfBtn").disabled = false;
+      $("startHfBtn").textContent = "高频词复习（50 个）";
+
+      $("reviewInfo").innerHTML = [
+        "「复习到期词」按间隔计划复习今天该复习的词；「复习错词本」不受日期限制，随时把所有错词过一遍；「高频词复习」从 " + num(HF_TOTAL) + " 个高频词（BNC/当代语料前 2000、柯林斯 ≥4 星或牛津 3000）里优先抽错词和薄弱词，每次 50 个。",
+        "所有模式的作答都会更新每个词的复习阶段与下次到期日。"
+      ].join("<br>");
+
+      $("wrongCountLabel").textContent = wrong.length ? "（" + wrong.length + " 个）" : "（空）";
+      if (!wrong.length) {
+        $("wrongList").innerHTML = "<p class='muted-p' style='margin:0;'>错词本还是空的。学习时答「不认识」的词会自动出现在这里。</p>";
+        return;
+      }
+      var rows = wrong.slice(0, 200).map(function (id) {
+        var e = BY_ID[id], w = DB.words[id];
+        var mn = (e.translations || []).slice(0, 1).map(function (t) { return (t.pos ? t.pos + " " : "") + t.meaning; }).join("");
+        return "<tr>" +
+          "<td class='w'>" + esc(e.word) + "</td>" +
+          "<td class='ph'>" + esc(e.phonetic || "") + "</td>" +
+          "<td class='mn'>" + esc(mn) + "</td>" +
+          "<td class='nw'>" + (w.wrong || 1) + "</td>" +
+          "<td class='ph'>" + (w.mastered ? "已掌握" : "第 " + (w.box || 0) + " 阶段 · " + (w.due ? (w.due <= today ? "今天到期" : w.due + " 到期") : "—")) + "</td>" +
+          "<td class='ph'>" + esc(w.last || "—") + "</td>" +
+          "<td><button type='button' class='mini-btn' data-wact='find' data-id='" + esc(id) + "'>查看</button> " +
+          "<button type='button' class='mini-btn' data-wact='remove' data-id='" + esc(id) + "'>移除</button></td>" +
+          "</tr>";
+      }).join("");
+      $("wrongList").innerHTML = "<table class='wtable'><thead><tr><th>单词</th><th>音标</th><th>释义</th><th style='text-align:center;'>错次</th><th>复习阶段</th><th>上次学习</th><th>操作</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+        (wrong.length > 200 ? "<p class='hint' style='margin-top:8px;'>仅显示错误次数最多的 200 个，共 " + wrong.length + " 个。</p>" : "");
+    }
+
+    // ------------------------------------------------------------------ stats tab
+    function renderStatsTab() {
+      var s = DB.settings;
+      $("setNew").value = s.dailyNew;
+      $("setReview").value = s.dailyReview;
+      $("setOrder").value = s.order;
+      $("setScope").value = s.scope;
+      $("setExam").value = s.examDate || "";
+
+      var learned = 0, mastered = 0, learning = 0, wrong = 0, ok = 0, hard = 0, bad = 0, ans = 0;
+      Object.keys(DB.words).forEach(function (id) {
+        if (!BY_ID[id]) return;
+        var w = DB.words[id];
+        learned++;
+        if (w.mastered) mastered++; else learning++;
+        if (w.inWrong && !w.mastered) wrong++;
+      });
+      Object.keys(DB.days).forEach(function (d) {
+        var day = DB.days[d];
+        ok += day.ok || 0; hard += day.hard || 0; bad += day.bad || 0; ans += day.ans || 0;
+      });
+      var rate = ok + hard + bad > 0 ? Math.round(ok / (ok + hard + bad) * 100) : 0;
+      var streak = DB.streak && DB.streak.last ? DB.streak.count || 0 : 0;
+      $("statCards").innerHTML = [
+        mcard("累计学习", num(learned) + " <small>/ " + num(WORDS.length) + "</small>", "覆盖率 " + pctLabel(learned, WORDS.length), pct(learned, WORDS.length), false),
+        mcard("已掌握", num(mastered), "学习中 " + num(learning), null),
+        mcard("错词本", num(wrong), "答错即入本", null),
+        mcard("累计作答", num(ans) + " <small>次</small>", "认识 " + num(ok) + " · 模糊 " + num(hard) + " · 不认识 " + num(bad), null),
+        mcard("正确率", rate + " <small>%</small>", "按认识 ÷ 总作答", null),
+        mcard("连续打卡", num(streak) + " <small>天</small>", DB.streak && DB.streak.last ? "最近：" + DB.streak.last : "还没有记录", null)
+      ].join("");
+
+      // 最近 7 天
+      var today = todayStr();
+      var days = [], max = 0;
+      for (var i = 6; i >= 0; i--) {
+        var ds = addDays(today, -i);
+        var d = DB.days[ds] || { ans: 0, nw: 0, rev: 0 };
+        var v = d.ans || 0;
+        if (v > max) max = v;
+        days.push({ date: ds, v: v, nw: d.nw || 0, rev: d.rev || 0 });
+      }
+      $("bars").innerHTML = days.map(function (d) {
+        var h = max > 0 ? Math.max(3, Math.round(d.v / max * 100)) : 3;
+        return "<div class='col' title='" + d.date + "：作答 " + d.v + " 次（新词 " + d.nw + "，任务复习 " + d.rev + "）'>" +
+          "<span class='num'>" + d.v + "</span>" +
+          "<div class='track'><div class='b' style='height:" + (d.v ? h : 0) + "%'></div></div>" +
+          "<span class='lbl'>" + d.date.slice(5) + "</span></div>";
+      }).join("");
+    }
+
+    function saveSettings(silent) {
+      var s = DB.settings;
+      var n = parseInt($("setNew").value, 10); if (isNaN(n)) n = s.dailyNew;
+      n = Math.max(0, Math.min(300, n));
+      var r = parseInt($("setReview").value, 10); if (isNaN(r)) r = s.dailyReview;
+      r = Math.max(0, Math.min(500, r));
+      s.dailyNew = n; s.dailyReview = r;
+      if (ORDER_LABEL[$("setOrder").value]) s.order = $("setOrder").value;
+      if (SCOPE_LABEL[$("setScope").value]) s.scope = $("setScope").value;
+      s.examDate = $("setExam").value || "";
+      $("setNew").value = n; $("setReview").value = r;
+      save();
+      refreshTop();
+      if (pane === "stats") renderStatsTab();
+      if (pane === "task") renderTaskHome();
+      if (!silent) { $("settingsHint").textContent = "已保存：" + new Date().toLocaleTimeString(); }
+    }
+
+    // ------------------------------------------------------------------ flashcard session
+    function itemLabel(item) {
+      if (session.mode === "wrong") return { text: "错词本", cls: "st-wrong" };
+      if (session.mode === "hf") return { text: "高频词", cls: "hf" };
+      if (session.mode === "due") return { text: "到期复习", cls: "st-learning" };
+      if (item.kind === "new") return { text: "新词", cls: "deriv" };
+      if (item.requeued) return { text: "错词回炉", cls: "st-wrong" };
+      return { text: "复习", cls: "st-learning" };
+    }
+    function sessionTitle() {
+      if (!session) return "";
+      if (session.mode === "task") return "今日任务";
+      if (session.mode === "due") return "复习到期词";
+      if (session.mode === "wrong") return "复习错词本";
+      if (session.mode === "hf") return "高频词复习";
+      return "学习";
+    }
+    function startSession(mode, queue, fromPane) {
+      if (!queue.length) return;
+      session = { mode: mode, queue: queue, idx: 0, revealed: false, requeued: {}, stats: { ok: 0, hard: 0, bad: 0 }, prevTab: fromPane || "task" };
+      showPane("study");
+      renderFlash();
+    }
+    function currentItem() { return session && session.idx < session.queue.length ? session.queue[session.idx] : null; }
+
+    function renderFlash() {
+      var item = currentItem();
+      $("studyTitle").textContent = sessionTitle();
+      if (!item) { renderStudyDone(); return; }
+      var e = BY_ID[item.id];
+      if (!e) { session.idx++; return renderFlash(); }
+      var total = session.queue.length;
+      $("studyProgress").textContent = "第 " + (session.idx + 1) + " / " + total + " 个 · 本次已答 " + (session.stats.ok + session.stats.hard + session.stats.bad) + "（认识 " + session.stats.ok + " · 模糊 " + session.stats.hard + " · 不认识 " + session.stats.bad + "）";
+      $("studyBar").style.width = (total ? Math.round(session.idx / total * 100) : 0) + "%";
+
+      var lab = itemLabel(item);
+      var st = statusOf(e);
+      var w = DB.words[e.id];
+      var headBadges = "<span class='badge " + lab.cls + "'>" + lab.text + "</span>" +
+        "<span class='badge " + (e._core ? "core" : "deriv") + "'>" + (e._core ? "核心词" : "大纲派生词") + "</span>" +
+        (e._hf ? "<span class='badge hf'>高频</span>" : "") +
+        "<span class='badge st-" + st.cls + "'>" + esc(st.label) + "</span>";
+
+      flashCard.innerHTML =
+        "<div class='flash-head'>" + headBadges + "</div>" +
+        "<div class='flash-word'>" + esc(e.word) + "</div>" +
+        (e.phonetic ? "<div class='flash-phon'>" + esc(e.phonetic) + "</div>" : "") +
+        "<div class='flash-tip' id='flashTip'>先回忆它的意思，再按 <span class='kbd'>空格</span> 或点下方按钮显示答案</div>" +
+        "<div class='flash-answer' id='flashAnswer' hidden>" +
+          "<div class='extra-grid'>" + detailHtml(e) + "</div>" +
+          "<div class='meta-line' style='margin-top:10px;'><span>已答对 " + (w ? w.right || 0 : 0) + " 次 · 答错 " + (w ? w.wrong || 0 : 0) + " 次" + (w && !w.mastered && w.due ? " · 下次复习 " + (w.due <= todayStr() ? "今天" : w.due) : "") + "</span></div>" +
+        "</div>" +
+        "<div class='flash-actions' id='revealRow'><button type='button' class='primary-btn' id='revealBtn'>显示答案（空格）</button></div>" +
+        "<div class='flash-actions' id='gradeRow' hidden>" +
+          "<button type='button' class='grade bad' data-grade='bad'>不认识（1）</button>" +
+          "<button type='button' class='grade hard' data-grade='hard'>模糊（2）</button>" +
+          "<button type='button' class='grade ok' data-grade='ok'>认识（3）</button>" +
+        "</div>";
+
+      $("revealBtn").addEventListener("click", reveal);
+      Array.prototype.forEach.call(flashCard.querySelectorAll(".grade"), function (b) {
+        b.addEventListener("click", function () { doGrade(b.getAttribute("data-grade")); });
+      });
+    }
+    function reveal() {
+      if (!session || session.revealed) return;
+      session.revealed = true;
+      var ans = $("flashAnswer");
+      if (ans) ans.hidden = false;
+      var tip = $("flashTip"); if (tip) tip.hidden = true;
+      var rr = $("revealRow"); if (rr) rr.hidden = true;
+      var gr = $("gradeRow"); if (gr) gr.hidden = false;
+    }
+    function doGrade(g) {
+      if (!session || !session.revealed) return;
+      var item = currentItem();
+      if (!item) return;
+      gradeWord(item.id, g);
+      session.stats[g] += 1;
+      if (g === "bad") {
+        var cnt = session.requeued[item.id] || 0;
+        if (cnt < 1) {
+          session.requeued[item.id] = cnt + 1;
+          session.queue.push({ id: item.id, kind: "rev", requeued: true });
+        }
+      }
+      session.idx += 1;
+      session.revealed = false;
+      refreshTop();
+      renderFlash();
+    }
+    function renderStudyDone() {
+      $("studyBar").style.width = "100%";
+      $("studyProgress").textContent = "本次共作答 " + (session.stats.ok + session.stats.hard + session.stats.bad) + " 次";
+      var today = todayStr();
+      var day = DB.days[today] || { nw: 0, rev: 0, ok: 0, hard: 0, bad: 0, ans: 0 };
+      var s = DB.settings;
+      var due = dueIds(today);
+      var next = buildTaskQueue();
+      var msg = "";
+      if (session.mode === "task") {
+        msg = next.queue.length ? "今日任务还剩 " + next.queue.length + " 个（新词 " + next.newCount + " / 复习 " + next.revCount + "）。" : "今日任务已全部完成，明天记得回来复习到期的词。";
+      } else {
+        msg = "本组复习完成。今天还有 " + due.all.length + " 个到期词、错词本共 " + wrongIds().length + " 个。";
+      }
+      flashCard.innerHTML =
+        "<div class='flash-done'>" +
+        "<h2>🎉 这一组完成了</h2>" +
+        "<div class='done-stats'>" +
+          "<span class='done-pill ok'>认识 " + session.stats.ok + "</span>" +
+          "<span class='done-pill hard'>模糊 " + session.stats.hard + "</span>" +
+          "<span class='done-pill bad'>不认识 " + session.stats.bad + "</span>" +
+        "</div>" +
+        "<p>" + msg + "</p>" +
+        "<p>今日新词 " + (day.nw || 0) + " / " + s.dailyNew + " · 今日复习 " + (day.rev || 0) + " / " + s.dailyReview + " · 连续打卡 " + (DB.streak.count || 0) + " 天</p>" +
+        "<div class='flash-actions'>" +
+          (next.queue.length ? "<button type='button' class='primary-btn' id='doneContinue'>继续今日任务（剩 " + next.queue.length + " 个）</button>" : "") +
+          "<button type='button' class='ghost-btn' id='doneBack'>返回今日任务</button>" +
+          "<button type='button' class='ghost-btn' id='doneReview'>去复习 · 错词本</button>" +
+        "</div>" +
+        "</div>";
+      var dc = $("doneContinue");
+      if (dc) dc.addEventListener("click", function () { var q = buildTaskQueue(); if (q.queue.length) startSession("task", q.queue, "task"); });
+      $("doneBack").addEventListener("click", function () { showPane("task"); });
+      $("doneReview").addEventListener("click", function () { showPane("review"); });
+    }
+
+    // ------------------------------------------------------------------ panes & tabs
+    function showPane(name) {
+      pane = name;
+      Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function (b) {
+        b.classList.toggle("active", b.getAttribute("data-tab") === name);
+      });
+      Array.prototype.forEach.call(document.querySelectorAll(".tabpane"), function (p) {
+        p.classList.toggle("active", p.id === "tab-" + name);
+      });
+      if (name !== "study") session = null;
+      if (name === "task") renderTaskHome();
+      else if (name === "review") renderReview();
+      else if (name === "stats") renderStatsTab();
+      else if (name === "lib") applyFilters(false);
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (err) {}
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("#tabs button"), function (btn) {
+      btn.addEventListener("click", function () { showPane(btn.getAttribute("data-tab")); });
+    });
+
+    // ------------------------------------------------------------------ events: library
     var debounceTimer = null;
     searchEl.addEventListener("input", function () {
       state.query = searchEl.value.trim();
@@ -391,13 +1276,6 @@ window.CET4_WORDS = [{"id":"a","word":"a","word_lower":"a","phonetic":"/ə; eɪ/
     });
     clearBtn.addEventListener("click", function () {
       searchEl.value = ""; state.query = ""; applyFilters(true); searchEl.focus();
-    });
-    document.addEventListener("keydown", function (ev) {
-      if (ev.key === "/" && document.activeElement !== searchEl) {
-        ev.preventDefault(); searchEl.focus();
-      } else if (ev.key === "Escape" && document.activeElement === searchEl) {
-        searchEl.value = ""; state.query = ""; applyFilters(true); searchEl.blur();
-      }
     });
     Array.prototype.forEach.call($("roleSeg").querySelectorAll("button"), function (btn) {
       btn.addEventListener("click", function () {
@@ -420,9 +1298,15 @@ window.CET4_WORDS = [{"id":"a","word":"a","word_lower":"a","phonetic":"/ə; eɪ/
       });
       applyFilters(true);
       var card = listEl.querySelector(".card[data-id='" + (window.CSS && CSS.escape ? CSS.escape(pick.id) : pick.id) + "']");
-      if (card) { card.classList.add("open"); card.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      if (card) { card.classList.add("open"); try { card.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (err) {} }
     });
     listEl.addEventListener("click", function (ev) {
+      var actBtn = ev.target.closest ? ev.target.closest("[data-act]") : null;
+      if (actBtn) {
+        ev.stopPropagation();
+        wordAction(actBtn.getAttribute("data-act"), actBtn.getAttribute("data-id"));
+        return;
+      }
       var chip = ev.target.closest ? ev.target.closest(".chip[data-related]") : null;
       if (chip) {
         ev.stopPropagation();
@@ -432,12 +1316,141 @@ window.CET4_WORDS = [{"id":"a","word":"a","word_lower":"a","phonetic":"/ə; eɪ/
           b.classList.toggle("active", b.getAttribute("data-role") === "all");
         });
         applyFilters(true);
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (err) {}
         return;
       }
       var card = ev.target.closest ? ev.target.closest(".card") : null;
       if (card) card.classList.toggle("open");
     });
+
+    // ------------------------------------------------------------------ events: task & review
+    $("startTaskBtn").addEventListener("click", function () {
+      var q = buildTaskQueue();
+      if (q.queue.length) startSession("task", q.queue, "task");
+    });
+    $("extraNewBtn").addEventListener("click", function () {
+      var items = buildExtraNew(10);
+      if (items.length) startSession("task", items, "task");
+    });
+    $("gotoSettingsBtn").addEventListener("click", function () { showPane("stats"); });
+    $("startDueBtn").addEventListener("click", function () {
+      var q = buildDueQueue(100);
+      if (q.length) startSession("due", q, "review");
+    });
+    $("startWrongBtn").addEventListener("click", function () {
+      var q = buildWrongQueue();
+      if (q.length) startSession("wrong", q, "review");
+    });
+    $("startHfBtn").addEventListener("click", function () {
+      var q = buildHfQueue(50);
+      if (q.length) startSession("hf", q, "review");
+    });
+    $("wrongList").addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest("[data-wact]") : null;
+      if (!b) return;
+      var id = b.getAttribute("data-id");
+      var e = BY_ID[id];
+      if (!e) return;
+      if (b.getAttribute("data-wact") === "remove") {
+        if (DB.words[id]) { DB.words[id].inWrong = false; save(); }
+        refreshTop();
+        renderReview();
+      } else {
+        showPane("lib");
+        state.query = e.word; searchEl.value = e.word; state.role = "all"; state.letter = "all"; letterSel.value = "all";
+        Array.prototype.forEach.call($("roleSeg").querySelectorAll("button"), function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-role") === "all");
+        });
+        applyFilters(true);
+      }
+    });
+    $("studyExitBtn").addEventListener("click", function () {
+      var back = session && session.prevTab ? session.prevTab : "task";
+      showPane(back);
+    });
+    flashCard.addEventListener("click", function (ev) {
+      var chip = ev.target.closest ? ev.target.closest(".chip[data-related]") : null;
+      if (!chip) return;
+      var w = chip.getAttribute("data-related");
+      showPane("lib");
+      state.query = w; searchEl.value = w; state.role = "all"; state.letter = "all"; letterSel.value = "all";
+      Array.prototype.forEach.call($("roleSeg").querySelectorAll("button"), function (b) {
+        b.classList.toggle("active", b.getAttribute("data-role") === "all");
+      });
+      applyFilters(true);
+    });
+
+    // ------------------------------------------------------------------ events: settings & data io
+    $("saveSettingsBtn").addEventListener("click", function () { saveSettings(false); });
+    ["setNew", "setReview", "setOrder", "setScope", "setExam"].forEach(function (id) {
+      $(id).addEventListener("change", function () { saveSettings(true); });
+    });
+    $("resetTodayBtn").addEventListener("click", function () {
+      var t = todayStr();
+      if (!DB.days[t]) { $("settingsHint").textContent = "今天还没有学习记录。"; return; }
+      if (!window.confirm("重置今天的进度（新词/复习计数清零，今天已答的单词阶段保留）？")) return;
+      delete DB.days[t];
+      save();
+      refreshTop();
+      renderStatsTab();
+      $("settingsHint").textContent = "已重置今日进度（" + new Date().toLocaleTimeString() + "）";
+    });
+    $("exportBtn").addEventListener("click", function () {
+      try {
+        var payload = { app: "cet4-vocabulary", version: 1, exportedAt: new Date().toISOString(), settings: DB.settings, words: DB.words, days: DB.days, streak: DB.streak };
+        var blob = new Blob([JSON.stringify(payload, null, 1)], { type: "application/json;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = "cet4-study-progress-" + todayStr() + ".json";
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+        $("ioHint").textContent = "已导出学习记录。";
+      } catch (err) { $("ioHint").textContent = "导出失败：" + err.message; }
+    });
+    $("importBtn").addEventListener("click", function () { $("importFile").click(); });
+    $("importFile").addEventListener("change", function () {
+      var f = this.files && this.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var obj = JSON.parse(reader.result);
+          if (!obj || typeof obj !== "object" || !obj.words || typeof obj.words !== "object") throw new Error("文件格式不正确");
+          if (!window.confirm("导入将覆盖当前浏览器里的学习记录，确定继续？")) return;
+          var fresh = defaultDB();
+          if (obj.settings && typeof obj.settings === "object") {
+            var s = obj.settings;
+            if (typeof s.dailyNew === "number") fresh.settings.dailyNew = Math.max(0, Math.min(300, Math.round(s.dailyNew)));
+            if (typeof s.dailyReview === "number") fresh.settings.dailyReview = Math.max(0, Math.min(500, Math.round(s.dailyReview)));
+            if (ORDER_LABEL[s.order]) fresh.settings.order = s.order;
+            if (SCOPE_LABEL[s.scope]) fresh.settings.scope = s.scope;
+            if (typeof s.examDate === "string") fresh.settings.examDate = s.examDate;
+          }
+          fresh.words = obj.words;
+          fresh.days = (obj.days && typeof obj.days === "object") ? obj.days : {};
+          fresh.streak = (obj.streak && typeof obj.streak === "object") ? { last: obj.streak.last || "", count: obj.streak.count || 0 } : { last: "", count: 0 };
+          DB = fresh;
+          save();
+          refreshTop();
+          renderStatsTab();
+          $("ioHint").textContent = "导入成功：共 " + Object.keys(DB.words).length + " 个词的学习记录。";
+        } catch (err) {
+          $("ioHint").textContent = "导入失败：" + (err && err.message ? err.message : "无法读取文件");
+        }
+        $("importFile").value = "";
+      };
+      reader.readAsText(f);
+    });
+    $("clearAllBtn").addEventListener("click", function () {
+      if (!window.confirm("确定清空全部学习记录（学习进度、错词本、打卡、设置）吗？此操作不可恢复。")) return;
+      DB = defaultDB();
+      save();
+      refreshTop();
+      renderStatsTab();
+      $("ioHint").textContent = "已清空全部学习记录。";
+    });
+
+    // ------------------------------------------------------------------ theme
     $("themeBtn").addEventListener("click", function () {
       var root = document.documentElement;
       var current = root.getAttribute("data-theme");
@@ -452,12 +1465,38 @@ window.CET4_WORDS = [{"id":"a","word":"a","word_lower":"a","phonetic":"/ə; eɪ/
       if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
     } catch (err) {}
 
-    // "JSON 数据" button: build the file from the already-loaded data so it also works
-    // in the single-file build (standalone.html), where ../data/ does not exist.
+    // ------------------------------------------------------------------ global keys
+    document.addEventListener("keydown", function (ev) {
+      if (pane === "study") {
+        if (ev.key === " " || ev.key === "Enter") {
+          ev.preventDefault();
+          if (session && !session.revealed) reveal();
+        } else if (ev.key === "1") { ev.preventDefault(); doGrade("bad"); }
+        else if (ev.key === "2") { ev.preventDefault(); doGrade("hard"); }
+        else if (ev.key === "3") { ev.preventDefault(); doGrade("ok"); }
+        else if (ev.key === "Escape") {
+          ev.preventDefault();
+          var back = session && session.prevTab ? session.prevTab : "task";
+          showPane(back);
+        }
+        return;
+      }
+      var ae = document.activeElement;
+      var typing = ae && (ae.tagName === "INPUT" || ae.tagName === "SELECT" || ae.tagName === "TEXTAREA");
+      if (ev.key === "/" && !typing) {
+        if (pane !== "lib") showPane("lib");
+        ev.preventDefault();
+        searchEl.focus();
+      } else if (ev.key === "Escape" && document.activeElement === searchEl) {
+        searchEl.value = ""; state.query = ""; applyFilters(true); searchEl.blur();
+      }
+    });
+
+    // ------------------------------------------------------------------ JSON export button
     var jsonBtn = $("jsonBtn");
     if (jsonBtn) {
       jsonBtn.addEventListener("click", function (ev) {
-        if (!WORDS.length) return; // fall back to the static href
+        if (!WORDS.length) return;
         ev.preventDefault();
         try {
           var blob = new Blob([JSON.stringify(WORDS, null, 1)], { type: "application/json;charset=utf-8" });
@@ -474,6 +1513,7 @@ window.CET4_WORDS = [{"id":"a","word":"a","word_lower":"a","phonetic":"/ə; eɪ/
       });
     }
 
+    // ------------------------------------------------------------------ boot
     if (!WORDS.length) {
       countEl.textContent = "词库数据加载失败";
       emptyEl.style.display = "block";
@@ -482,7 +1522,9 @@ window.CET4_WORDS = [{"id":"a","word":"a","word_lower":"a","phonetic":"/ə; eɪ/
         "<p>最省事的办法：使用单文件版 <b>standalone.html</b>，所有数据都内嵌在这一个文件里，双击即可离线使用。</p>";
       return;
     }
+    renderStatsChips();
     applyFilters(true);
+    refreshTop();
   })();
   </script>
 </body>

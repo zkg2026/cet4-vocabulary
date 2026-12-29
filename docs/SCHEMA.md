@@ -176,3 +176,33 @@ window.CET4_WORDS = [ /* 与 data/cet4_words.json 相同的词条对象 */ ];
 python -m http.server 8000 --directory web
 # 打开 http://localhost:8000/ （或 /standalone.html）
 ```
+
+#### 网页内置的学习记录（localStorage）
+
+页面内的「今日任务 / 复习 · 错词本 / 统计与设置」把学习进度保存在浏览器 `localStorage`，键名 `cet4-study-v1`，值为一个 JSON 对象：
+
+```json
+{
+  "settings": { "dailyNew": 20, "dailyReview": 60, "order": "freq", "scope": "all", "examDate": "" },
+  "words": {
+    "abandon": { "box": 2, "due": "2026-12-31", "wrong": 1, "right": 3, "hard": 0,
+                 "lapses": 1, "inWrong": false, "mastered": false,
+                 "first": "2026-12-29", "last": "2026-12-29" }
+  },
+  "days": { "2026-12-29": { "nw": 20, "rev": 14, "ok": 28, "hard": 4, "bad": 2, "ans": 34 } },
+  "streak": { "last": "2026-12-29", "count": 1 }
+}
+```
+
+| 字段 | 说明 |
+| --- | --- |
+| `settings.dailyNew` | 每日新词数（0–300） |
+| `settings.dailyReview` | 每日复习上限（0–500） |
+| `settings.order` | 新词顺序：`freq` 高频优先 / `alpha` 字母序 / `core` 核心词优先 / `random` 随机 |
+| `settings.scope` | 新词范围：`all` 全部 / `core` 仅核心词头 / `hf` 仅高频词 |
+| `settings.examDate` | 考试日期（`YYYY-MM-DD`，可为空） |
+| `words[id]` | 单词学习状态：`box` 复习阶段 0–6（6 为已掌握）、`due` 下次到期日、`wrong`/`right`/`hard` 各档作答次数、`lapses` 遗忘次数、`inWrong` 是否在错词本、`mastered` 是否已掌握、`first`/`last` 首次与最近学习日 |
+| `days[date]` | 每日计数：`nw` 新学、`rev` 任务内复习、`ok`/`hard`/`bad` 三档作答、`ans` 总作答 |
+| `streak` | 连续打卡：`last` 最近学习日、`count` 连续天数 |
+
+间隔规则：答「认识」阶段 +1，间隔 `1 → 2 → 4 → 7 → 15` 天，达到阶段 6 记为已掌握；答「模糊」阶段 -1、次日复习；答「不认识」阶段归零、进入错词本并在当天再出现一次；阶段 ≥3 时自动移出错词本。高频词判定：`bnc ≤ 2000` 或 `contemporary ≤ 2000` 或 `collins ≥ 4` 或 `oxford_3000 = true`（共 3,154 条）。
