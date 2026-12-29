@@ -31,13 +31,20 @@
 
 - 项目：Twemoji — Twitter/X 开源的 emoji 图形库（社区维护分支 jdecked/twemoji）
 - 地址：<https://github.com/jdecked/twemoji>
-- 使用范围：`web/visuals/*.svg`（660 张 SVG 图形）以及内嵌在 `web/data.js`、`web/standalone.html` 的 `window.CET4_VISUALS` 中的同名 data URI 副本，用作网页词条旁的联想记忆图片
+- 使用范围：`web/visuals/*.svg`（712 张 SVG 图形）以及内嵌在 `web/data.js`、`web/standalone.html` 的 `window.CET4_VISUALS` 中的同名 data URI 副本，用作网页词条旁的联想记忆图片
 - 许可证：图形采用 **CC-BY 4.0**（<https://creativecommons.org/licenses/by/4.0/>），项目代码采用 MIT License，Copyright (c) Twitter, Inc and other contributors
 - 获取方式：`scripts/fetch_visuals.py` 从 jsDelivr CDN（`https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/svg/`）下载原始 SVG 文件，未对图形内容做修改（仅作为 data URI 内嵌）
 
 按 CC-BY 4.0 要求，再分发这些图形时需保留署名与许可声明：本文件、`README.md` 与 `data/metadata.json` 的 `visuals.artwork` 均记录了 Twemoji 的项目地址与 CC-BY 4.0 许可。图形本身仅作为词义联想的示意图标，其设计版权归原作者所有。
 
-## 4. 构建与运行依赖
+## 4. Unicode CLDR 中文注解（联想词提示）
+
+- 项目：Unicode Common Locale Data Repository (CLDR) — Chinese Annotations
+- 地址：<https://github.com/unicode-org/cldr-json>
+- 使用范围：`scripts/visual_cues.json`（从 `annotations/zh/annotations.json` 提取的 712 个 emoji 中文名称，用作图片悬停提示与闪卡背面联想词）
+- 许可证：**Unicode License**（<https://www.unicode.org/license.txt>），Copyright © 1991–2026 Unicode, Inc.
+
+## 5. 构建与运行依赖
 
 | 依赖 | 用途 | 许可证 |
 | --- | --- | --- |
@@ -47,6 +54,6 @@
 
 `web/index.html` 不引用任何第三方 JS/CSS/字体，可完全离线运行；联想图片以 data URI 内嵌，不产生任何外部图片请求。
 
-## 5. 免责声明
+## 6. 免责声明
 
 本数据集由脚本自动生成，并经过 `scripts/validate_data.py` 的一致性校验，但**不保证**内容完全无误（例如个别词条的释义取舍、音标记法可能带有源词典的瑕疵）。使用前请以官方大纲与权威词典为准。详见 `README.md` 的“免责声明”一节。

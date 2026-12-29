@@ -186,6 +186,20 @@ def main() -> int:
         check(used <= svg_files, f"web/visuals missing source SVG for: {sorted(used - svg_files)[:8]}")
         print(f"web pictures: {len(used)} unique Twemoji SVG assets embedded")
 
+    # Badge colour categories and CLDR Chinese cue words (window.CET4_VISUAL_INFO).
+    im = re.search(r"window\.CET4_VISUAL_INFO = (\{.*?\});\n", data_js, re.S)
+    check(im is not None, "web/data.js: cannot parse CET4_VISUAL_INFO map")
+    if im and vm and m:
+        info = json.loads(im.group(1))
+        used = {_vis_key(e["visual"]) for e in web_entries}
+        check(set(info) == used, "web/data.js: CET4_VISUAL_INFO keys do not match embedded pictures")
+        cats = {"nature", "animal", "food", "person", "mood", "body", "travel", "tech",
+                "money", "law", "art", "home", "action", "symbol"}
+        bad_info = [k for k, v in info.items()
+                    if v.get("cat") not in cats or not isinstance(v.get("cue"), str) or not v["cue"].strip()]
+        check(not bad_info, f"web/data.js: invalid badge/cue info for: {bad_info[:8]}")
+        print(f"web badge styles: {len(info)} categorized pictures with Chinese cue words")
+
     # Single-file portable page: must be fully self-contained (no external script/stylesheet),
     # otherwise opening it from a zip archive or after copying only the .html breaks.
     standalone_path = ROOT / "web" / "standalone.html"
@@ -194,6 +208,7 @@ def main() -> int:
         standalone = standalone_path.read_text(encoding="utf-8")
         check('window.CET4_WORDS = [' in standalone, "web/standalone.html missing embedded CET4_WORDS")
         check('window.CET4_VISUALS = {' in standalone, "web/standalone.html missing embedded CET4_VISUALS")
+        check('window.CET4_VISUAL_INFO = {' in standalone, "web/standalone.html missing embedded CET4_VISUAL_INFO")
         check("data:image/svg+xml;base64," in standalone, "web/standalone.html missing embedded SVG pictures")
         check('src="./data.js"' not in standalone, "web/standalone.html must not reference external data.js")
         check(f'"total": {len(entries)}' in standalone or f'"total":{len(entries)}' in standalone,

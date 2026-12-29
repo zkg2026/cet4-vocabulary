@@ -48,16 +48,38 @@
   "visuals": {
     "generator": "scripts/visuals.py",
     "artwork_fetcher": "scripts/fetch_visuals.py",
-    "field": "visual (emoji key) + window.CET4_VISUALS (SVG data URI), web bundle only: web/data.js / web/standalone.html",
+    "field": "visual (emoji key) + window.CET4_VISUALS (SVG data URI) + window.CET4_VISUAL_INFO (cue/badge category), web bundle only: web/data.js / web/standalone.html",
     "entries_with_visual": 6292,
-    "unique_emoji": 660,
-    "svg_assets_embedded": 660,
+    "unique_emoji": 712,
+    "svg_assets_embedded": 712,
     "sources": {
-      "override": 1552,
+      "override": 2585,
       "sense": 906,
       "rule": 2801,
-      "inherit": 338,
-      "pos": 695
+      "inherit": 0,
+      "pos": 0
+    },
+    "categories": {
+      "action": 23,
+      "animal": 55,
+      "art": 67,
+      "body": 28,
+      "food": 66,
+      "home": 46,
+      "law": 22,
+      "money": 28,
+      "mood": 78,
+      "nature": 67,
+      "person": 48,
+      "symbol": 51,
+      "tech": 89,
+      "travel": 44
+    },
+    "cue_source": {
+      "project": "Unicode CLDR Chinese Annotations",
+      "repository": "https://github.com/unicode-org/cldr-json",
+      "license": "Unicode License (data)",
+      "file": "scripts/visual_cues.json"
     },
     "artwork": {
       "project": "Twemoji",
