@@ -47,14 +47,23 @@
   },
   "visuals": {
     "generator": "scripts/visuals.py",
-    "field": "visual (emoji, web bundle only: web/data.js / web/standalone.html)",
+    "artwork_fetcher": "scripts/fetch_visuals.py",
+    "field": "visual (emoji key) + window.CET4_VISUALS (SVG data URI), web bundle only: web/data.js / web/standalone.html",
     "entries_with_visual": 6292,
+    "unique_emoji": 660,
+    "svg_assets_embedded": 660,
     "sources": {
-      "override": 1163,
-      "sense": 619,
-      "rule": 3107,
-      "inherit": 452,
-      "pos": 951
+      "override": 1552,
+      "sense": 906,
+      "rule": 2801,
+      "inherit": 338,
+      "pos": 695
+    },
+    "artwork": {
+      "project": "Twemoji",
+      "repository": "https://github.com/jdecked/twemoji",
+      "license": "CC-BY 4.0 (graphics)",
+      "files": "web/visuals/*.svg"
     }
   },
   "files": {

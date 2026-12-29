@@ -155,6 +155,37 @@ def main() -> int:
         no_visual = [e.get("word") for e in web_entries if not e.get("visual")]
         check(not no_visual, f"web/data.js entries without visual emoji: {no_visual[:8]}")
 
+    # Every mnemonic emoji must resolve to an embedded open-source Twemoji SVG data URI
+    # (web/visuals/*.svg -> window.CET4_VISUALS in data.js), so cards show real pictures offline.
+    import base64
+
+    def _vis_key(emoji: str) -> str:
+        return "-".join(f"{ord(ch):x}" for ch in emoji if ord(ch) != 0xFE0F)
+
+    vm = re.search(r"window\.CET4_VISUALS = (\{.*?\});\n", data_js, re.S)
+    check(vm is not None, "web/data.js: cannot parse CET4_VISUALS map")
+    if vm and m:
+        visuals = json.loads(vm.group(1))
+        check(len(visuals) > 0, "web/data.js: CET4_VISUALS is empty")
+        used = {_vis_key(e["visual"]) for e in web_entries}
+        missing = sorted(used - set(visuals))
+        check(not missing, f"web/data.js: emoji without embedded picture: {missing[:8]}")
+        bad = []
+        for key in used & set(visuals):
+            uri = visuals[key]
+            if not uri.startswith("data:image/svg+xml;base64,"):
+                bad.append(key); continue
+            try:
+                svg = base64.b64decode(uri.split(",", 1)[1]).decode("utf-8")
+            except Exception:
+                bad.append(key); continue
+            if "<svg" not in svg[:400]:
+                bad.append(key)
+        check(not bad, f"web/data.js: invalid embedded SVG data URI for: {sorted(bad)[:8]}")
+        svg_files = {p.stem for p in (ROOT / "web" / "visuals").glob("*.svg")}
+        check(used <= svg_files, f"web/visuals missing source SVG for: {sorted(used - svg_files)[:8]}")
+        print(f"web pictures: {len(used)} unique Twemoji SVG assets embedded")
+
     # Single-file portable page: must be fully self-contained (no external script/stylesheet),
     # otherwise opening it from a zip archive or after copying only the .html breaks.
     standalone_path = ROOT / "web" / "standalone.html"
@@ -162,6 +193,8 @@ def main() -> int:
     if standalone_path.exists():
         standalone = standalone_path.read_text(encoding="utf-8")
         check('window.CET4_WORDS = [' in standalone, "web/standalone.html missing embedded CET4_WORDS")
+        check('window.CET4_VISUALS = {' in standalone, "web/standalone.html missing embedded CET4_VISUALS")
+        check("data:image/svg+xml;base64," in standalone, "web/standalone.html missing embedded SVG pictures")
         check('src="./data.js"' not in standalone, "web/standalone.html must not reference external data.js")
         check(f'"total": {len(entries)}' in standalone or f'"total":{len(entries)}' in standalone,
               "web/standalone.html total mismatch")

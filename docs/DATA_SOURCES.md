@@ -115,17 +115,21 @@ python scripts/build_dataset.py \
 python scripts/validate_data.py
 ```
 
-## 网页联想记忆表情（emoji）
+## 网页联想记忆图片（词义 → Twemoji SVG）
 
-网页版每个词条都带一个 `visual` 表情图，用于联想记忆。它**不来自任何外部图片或第三方数据**，而是由 `scripts/visuals.py` 依据词条自身的释义在本地确定性生成（同一份输入永远得到同一份输出），匹配顺序为：
+网页版每个词条都带一个 `visual` 字段（单个 emoji，作为图片的语义键），页面再通过 `window.CET4_VISUALS` 把该 emoji 解析成一张**真实的开源 SVG 图片**显示在单词旁边（词库卡片、闪卡、错词本三处一致）。
 
-1. `OVERRIDES`：约 1,190 个手写覆盖（冠词、代词、助动词、介词、连词、数词、星期月份、颜色，以及高频易误配词）；
-2. `RULES`：742 条有序规则、约 7,000 个中文关键词（动物、身体、人物、饮食、植物、建筑、交通、服饰、情绪、文体、科技、体育等），多字关键词按子串匹配，单字关键词必须与某个完整义项相等，避免“抽**象** → 🐘”这类误配；
+**1) 词义 → 图片的映射**（`scripts/visuals.py`，完全离线、确定性）：同一份输入永远得到同一份输出，匹配顺序为：
+
+1. `OVERRIDES`：约 1,590 个手写覆盖（冠词、代词、助动词、介词、连词、数词、星期月份、颜色，以及高频易误配词）；
+2. `RULES`：835 条有序规则、约 10,600 个中文关键词（动物、身体、人物、饮食、植物、建筑、交通、服饰、情绪、文体、科技、体育等）。匹配采用**义项优先**：按词典义项顺序逐个尝试，先查 `SENSE_MAP` 再查规则，第一个能配图的义项即定图，避免“air 空气/曲调 → 🎶 旋律”这类次义项劫持；多字关键词按子串匹配，单字关键词必须与某个完整义项相等（避免“抽**象** → 🐘”），并已剔除“部/节/回/本/盖/签/粘贴”等过宽词；
 3. `SENSE_MAP`：417 个高频抽象义项的精确匹配（如 `承认 → ✅`、`废除 → ❌`）；
 4. 词根派生：`happiness → happy`、`abolition → abolish` 等，借用基础词的图标；
-5. 词性兜底：仍未命中的词按词性给出通用图标（名词 📦、动词 🏃、形容词 🎨、副词 ➡ 等），约占 15%。
+5. 词性兜底：仍未命中的词按词性给出通用图标（名词 📦、动词 🏃、形容词 🎨、副词 ➡ 等），约占 11%。
 
-当前构建的来源分布见 `data/metadata.json` 的 `visuals.sources`。如需改进某个词的联想图，改 `scripts/visuals.py` 后重新运行上面的构建命令即可。
+**2) 图片素材**（`scripts/fetch_visuals.py`）：从开源表情图形库 **Twemoji**（<https://github.com/jdecked/twemoji>，由 Twitter/X 开源并持续维护，图形采用 CC-BY 4.0 许可）按码点键下载 SVG（`🍎 → 1f34e.svg`，`🧑‍🏫 → 1f9d1-200d-1f3eb.svg`，去掉 U+FE0F；个别 ZWJ 序列在 Twemoji 文件名中需保留尾部 `-fe0f`，脚本会自动回退尝试），保存到 `web/visuals/` 并提交到仓库。当前共 **660 张 SVG**（约 2.4 MB），对应 6,292 个词条用到的 665 个 emoji 图形。抓取是一次性维护步骤，`build_dataset.py` 构建时只读取已提交的本地文件，**不访问网络**，并以 `data:image/svg+xml;base64,...` 的形式内嵌进 `web/data.js` 与 `web/standalone.html`。
+
+**3) 当前构建的来源分布**见 `data/metadata.json` 的 `visuals.sources` 与 `visuals.artwork`。如需改进某个词的联想图：改 `scripts/visuals.py`（`OVERRIDES` / `RULES` / `SENSE_MAP`），若新增了 emoji 图形则运行一次 `python scripts/fetch_visuals.py` 补齐图片，再重新运行构建命令即可。
 
 构建输出应包含：
 
