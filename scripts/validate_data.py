@@ -146,6 +146,15 @@ def main() -> int:
     check(f'"total": {len(entries)}' in data_js or f'"total":{len(entries)}' in data_js,
           "web/data.js total mismatch")
 
+    # Every word shown in the web page must carry a mnemonic emoji (scripts/visuals.py).
+    m = re.search(r"window\.CET4_WORDS = (\[.*?\]);\n", data_js, re.S)
+    check(m is not None, "web/data.js: cannot parse CET4_WORDS array")
+    if m:
+        web_entries = json.loads(m.group(1))
+        check(len(web_entries) == len(entries), "web/data.js entry count mismatch")
+        no_visual = [e.get("word") for e in web_entries if not e.get("visual")]
+        check(not no_visual, f"web/data.js entries without visual emoji: {no_visual[:8]}")
+
     # Single-file portable page: must be fully self-contained (no external script/stylesheet),
     # otherwise opening it from a zip archive or after copying only the .html breaks.
     standalone_path = ROOT / "web" / "standalone.html"

@@ -13,6 +13,7 @@
 
 1. **不要直接手改 `data/`、`wordlists/`、`web/data.js`、`web/standalone.html` 里的生成产物。** 这些文件由 `scripts/build_dataset.py` 生成，手改会在下次构建时被覆盖，也过不了校验。
    - 网页界面改动写在 `web/index.html`，单文件版会在构建时自动重新内联生成；
+   - 某个词的联想记忆表情不贴切 → 改 `scripts/visuals.py` 的 `OVERRIDES` / `RULES` / `SENSE_MAP`（不要手改 `web/data.js` 里的 `visual` 字段）；
    - 词形问题 → 改 `scripts/build_dataset.py` 里的解析规则或 `SPLIT_CELL_OVERRIDES` / `PHRASE_FIXES`；
    - 词典义项问题 → 在 `MANUAL_ENTRIES` 中补充或修正该词条，并在 `source_note` 说明原因；
    - 导出格式问题 → 改 `build_dataset.py` 的写出函数，并同步更新 `scripts/validate_data.py`。

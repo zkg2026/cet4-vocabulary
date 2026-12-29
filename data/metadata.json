@@ -45,6 +45,18 @@
     "ecdict_cet6_tag": 3737,
     "bonus_cet6_starred_headwords": 1281
   },
+  "visuals": {
+    "generator": "scripts/visuals.py",
+    "field": "visual (emoji, web bundle only: web/data.js / web/standalone.html)",
+    "entries_with_visual": 6292,
+    "sources": {
+      "override": 1163,
+      "sense": 619,
+      "rule": 3107,
+      "inherit": 452,
+      "pos": 951
+    }
+  },
   "files": {
     "json": "data/cet4_words.json",
     "jsonl": "data/cet4_words.jsonl",

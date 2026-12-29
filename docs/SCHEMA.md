@@ -166,8 +166,10 @@ Anki 可直接导入的 3 列制表符文件（Front / Back / Tags），无表�
 
 ```js
 window.CET4_META = { name, version, total, core, derivative_only };
-window.CET4_WORDS = [ /* 与 data/cet4_words.json 相同的词条对象 */ ];
+window.CET4_WORDS = [ /* 与 data/cet4_words.json 相同的词条对象，外加一个 visual 字段 */ ];
 ```
+
+- 网页词条比 `data/cet4_words.json` 多一个 `visual` 字段：**联想记忆表情图（单个 emoji 字符串）**，例如 `"visual": "🍎"`。该字段只写入 `web/data.js` / `web/standalone.html`，不改变核心数据文件（JSON/CSV/TSV/Anki）的结构。映射由 `scripts/visuals.py` 在构建时确定性生成，`validate_data.py` 会检查 6,292 个词条是否都有 `visual`；`data/metadata.json` 的 `visuals` 记录了各来源命中数量（手写覆盖 / 关键词规则 / 精确义项 / 词根派生 / 词性兜底）。
 
 - `index.html` 是分离式页面：通过 `<script src="./data.js">` 读取词库，**必须与 `data.js` 位于同一目录**；若被浏览器限制 `file://` 或要共享给他人，推荐用下面的本地服务器或直接分发单文件版。
 - `standalone.html` 是**单文件离线版**，由 `build_dataset.py` 在构建时把 `data.js` 完整内联进 `index.html` 生成：没有任何外部脚本、样式、字体或网络请求，单独拷贝/发送这一个文件即可双击离线检索；右上角「JSON 数据」按钮会把内嵌词库导出为 `cet4_words.json` 下载。
